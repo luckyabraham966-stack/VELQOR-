@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1424">
+  <title>VELQOR — Finance Without Boundaries</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- WELCOME -->
+  <section id="welcomePage" class="screen welcome-screen">
+    <header class="welcome-header">
+      <a class="brand" href="#" aria-label="VELQOR home">VEL<span>QOR</span></a>
+
+      <div class="header-tools">
+        <button class="tool-button" data-theme-toggle type="button">☀️ Light</button>
+
+        <select data-language aria-label="Choose language">
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+          <option value="es">ES</option>
+          <option value="pt">PT</option>
+          <option value="ar">AR</option>
+        </select>
+      </div>
+    </header>
+
+    <main class="welcome-content">
+      <p class="eyebrow" data-i18n="eyebrow">YOUR FINANCIAL FUTURE STARTS HERE</p>
+
+      <h1 data-i18n="heroTitle">Finance Without <span>Boundaries.</span></h1>
+
+      <p class="welcome-copy" data-i18n="heroCopy">
+        Welcome to VELQOR. Experience a smarter, simpler way to manage and track your financial world.
+      </p>
+
+      <div class="welcome-actions">
+        <button class="button primary" id="goSignup" type="button" data-i18n="createAccount">Create Account</button>
+        <button class="button secondary" id="goLogin" type="button" data-i18n="login">Login</button>
+      </div>
+    </main>
+  </section>
+
+  <!-- SIGN UP -->
+  <section id="signupPage" class="screen auth-screen hidden">
+    <div class="auth-card">
+      <a class="brand auth-brand" href="#" data-go-welcome>
+        VEL<span>QOR</span>
+      </a>
+
+      <p class="eyebrow">FINANCE WITHOUT BOUNDARIES</p>
+
+      <h1 data-i18n="createAccount">Create Account</h1>
+
+      <p class="subtle" data-i18n="signupCopy">
+        Create your VELQOR account to get started.
+      </p>
+
+      <form id="signupForm">
+        <label for="fullName" data-i18n="fullName">Full name</label>
+        <input
+          id="fullName"
+          name="fullName"
+          type="text"
+          autocomplete="name"
+          required
+          maxlength="60"
+          placeholder="Your name"
+        >
+
+        <label for="signupEmail">Email Address</label>
+        <input
+          id="signupEmail"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          placeholder="Enter your email"
+        >
+
+        <label for="newUsername" data-i18n="username">Username</label>
+        <input
+          id="newUsername"
+          name="username"
+          type="text"
+          autocomplete="username"
+          required
+          minlength="3"
+          maxlength="24"
+          placeholder="Choose a username"
+        >
+
+        <label for="newPassword">Create Password</label>
+        <input
+          id="newPassword"
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          required
+          minlength="6"
+          placeholder="At least 6 characters"
+        >
+
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+          id="confirmPassword"
+          name="confirmPassword"
+          type="password"
+          autocomplete="new-password"
+          required
+          minlength="6"
+          placeholder="Enter password again"
+        >
+
+        <button class="button primary full" type="submit" data-i18n="createAccount">
+          Create Account
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        <span data-i18n="alreadyHave">Already have an account?</span>
+        <button class="text-button" id="signupToLogin" type="button" data-i18n="login">
+          Login
+        </button>
+      </p>
+
+      <button class="back-link" data-go-welcome type="button" data-i18n="back">
+        ← Back
+      </button>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="loginPage" class="screen auth-screen hidden">
+    <div class="auth-card">
+      <a class="brand auth-brand" href="#" data-go-welcome>
+        VEL<span>QOR</span>
+      </a>
+
+      <p class="eyebrow">FINANCE WITHOUT BOUNDARIES</p>
+
+      <h1 data-i18n="login">Login</h1>
+
+      <p class="subtle" data-i18n="loginCopy">
+        Enter your email and password.
+      </p>
+
+      <form id="loginForm">
+        <label for="loginEmail">Email Address</label>
+        <input
+          id="loginEmail"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          placeholder="Your email address"
+        >
+
+        <label for="loginPassword">Password</label>
+        <input
+          id="loginPassword"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          placeholder="Your password"
+        >
+
+        <button class="button primary full" type="submit" data-i18n="login">
+          Login
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        <span data-i18n="noAccount">Don't have an account?</span>
+        <button class="text-button" id="loginToSignup" type="button" data-i18n="createAccount">
+          Create Account
+        </button>
+      </p>
+
+      <button class="back-link" data-go-welcome type="button" data-i18n="back">
+        ← Back
+      </button>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboardPage" class="screen dashboard-screen hidden">
+    <header class="dashboard-header">
+      <a class="brand" href="#" data-page="home">VEL<span>QOR</span></a>
+
+      <div class="header-tools">
+        <button class="tool-button" data-theme-toggle type="button">☀️ Light</button>
+
+        <select data-language aria-label="Choose language">
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+          <option value="es">ES</option>
+          <option value="pt">PT</option>
+          <option value="ar">AR</option>
+        </select>
+      </div>
+    </header>
+
+    <main class="dashboard-main">
+
+      <!-- HOME -->
+      <section class="page-view" id="homeView">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow" data-i18n="overview">ACCOUNT OVERVIEW</p>
+
+            <h1>
+              <span data-i18n="hello">Hello</span>,
+              <span id="greetingName">Investor</span> 👋
+            </h1>
+
+            <p class="subtle" data-i18n="welcomeBack">
+              Welcome back to your dashboard.
+            </p>
+          </div>
+        </div>
+
+        <article class="balance-card">
+          <div class="balance-top">
+            <span data-i18n="totalBalance">Total balance</span>
+            <span class="balance-dot">●</span>
+          </div>
+
+          <p class="balance-amount">$0.00</p>
+
+          <p class="balance-note" id="homeBalanceNetwork">USDT · TRC20 &amp; BNB · BEP20</p>
+
+          <div class="balance-actions">
+            <button class="button light-button" type="button" data-action="deposit" data-i18n="deposit">＋ Deposit</button>
+            <button class="button outline-light" type="button" data-action="withdraw" data-i18n="withdraw">↗ Withdraw</button>
+          </div>
+        </article>
+
+        <section class="content-section">
+          <div class="section-heading">
+            <h2 data-i18n="quickAccess">Quick Access</h2>
+          </div>
+
+          <div class="quick-grid">
+            <button class="quick-card" type="button" data-page="wallet">
+              <span class="quick-icon">▣</span>
+              <strong data-i18n="wallet">Wallet</strong>
+              <small data-i18n="walletDesc">View activity</small>
+            </button>
+
+            <button class="quick-card" type="button" data-page="invest">
+              <span class="quick-icon">↗</span>
+              <strong data-i18n="investments">Investments</strong>
+              <small data-i18n="investDesc">Track &amp; analyze</small>
+            </button>
+
+            <button class="quick-card" type="button" data-page="markets">
+              <span class="quick-icon">⌁</span>
+              <strong data-i18n="markets">Markets</strong>
+              <small data-i18n="marketsDesc">Market overview</small>
+            </button>
+
+            <button class="quick-card" type="button" data-page="profile">
+              <span class="quick-icon">◎</span>
+              <strong data-i18n="profile">Profile</strong>
+              <small data-i18n="profileDesc">Your details</small>
+            </button>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-heading">
+            <h2 data-i18n="investmentOverview">Investment overview</h2>
+          </div>
+
+          <div class="info-card overview-card">
+            <div>
+              <span class="subtle" data-i18n="portfolioValue">Portfolio value</span>
+              <strong id="homePortfolioValue">$0.00</strong>
+            </div>
+
+            <div>
+              <span class="subtle" data-i18n="monthlyChange">Monthly change</span>
+              <strong id="homeMonthlyChange" class="positive">0.0%</strong>
+            </div>
+
+            <div>
+              <span class="subtle" data-i18n="activePlans">Active plans</span>
+              <strong id="homeActivePlans">00</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-heading">
+            <h2 data-i18n="recentActivity">Recent activity</h2>
+            <button class="text-button" type="button" data-page="wallet" data-i18n="viewAll">View all</button>
+          </div>
+
+          <div class="info-card activity-list" id="homeActivityList">
+            <div class="activity-row">
+              <small class="subtle">No transactions yet.</small>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- WALLET -->
+      <section class="page-view hidden" id="walletView">
+        <p class="eyebrow" data-i18n="yourWallet">YOUR WALLET</p>
+        <h1 data-i18n="wallet">Wallet</h1>
+
+        <article class="balance-card compact-balance">
+          <span data-i18n="availableBalance">Available balance</span>
+          <p class="balance-amount">$0.00</p>
+          <span class="balance-note" id="walletBalanceNetwork">USDT · TRC20 &amp; BNB · BEP20</span>
+
+          <div class="balance-actions">
+            <button class="button light-button" type="button" data-action="deposit" data-i18n="deposit">＋ Deposit</button>
+            <button class="button outline-light" type="button" data-action="withdraw" data-i18n="withdraw">↗ Withdraw</button>
+          </div>
+        </article>
+
+        <section class="content-section">
+          <h2 data-i18n="transactionHistory">Transaction history</h2>
+
+          <div class="info-card activity-list" id="walletActivityList">
+            <div class="activity-row">
+              <small class="subtle">No transactions yet.</small>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- INVESTMENTS -->
+      <section class="page-view hidden" id="investView">
+        <p class="eyebrow" data-i18n="explore">PORTFOLIO ANALYTICS</p>
+        <h1 data-i18n="investments">Investments</h1>
+
+        <!-- PORTFOLIO PERFORMANCE CHART -->
+        <div class="info-card chart-card">
+          <div class="chart-top">
+            <div>
+              <small>INVESTMENT PORTFOLIO</small>
+              <h2 id="investPlanTitle">Growth Pool</h2>
+            </div>
+            <span class="pill-badge" id="investApyBadge">+14.2% APY</span>
+          </div>
+
+          <h1 id="investValue">$0.00</h1>
+          <p id="investChange" class="positive">0.0% overall</p>
+
+          <div class="market-selector">
+            <button class="invest-plan-btn active" type="button" data-plan="growth">Growth Pool</button>
+            <button class="invest-plan-btn" type="button" data-plan="index">Index Basket</button>
+            <button class="invest-plan-btn" type="button" data-plan="treasury">USDT Treasury</button>
+          </div>
+
+          <div class="chart-container">
+            <canvas id="investChart"></canvas>
+          </div>
+
+          <div class="chart-filters">
+            <button class="invest-range-btn active" type="button" data-irange="1W">1W</button>
+            <button class="invest-range-btn" type="button" data-irange="1M">1M</button>
+            <button class="invest-range-btn" type="button" data-irange="3M">3M</button>
+            <button class="invest-range-btn" type="button" data-irange="1Y">1Y</button>
+          </div>
+        </div>
+
+        <!-- ALLOCATION BREAKDOWN -->
+        <section class="content-section">
+          <div class="section-heading">
+            <h2>Allocation Breakdown</h2>
+          </div>
+
+          <div class="allocation-grid">
+            <div class="info-card allocation-item">
+              <div class="allocation-top">
+                <strong>Growth Pool</strong>
+                <span class="positive">+14.2%</span>
+              </div>
+              <p class="allocation-amount" id="allocGrowth">$0.00</p>
+              <div class="progress-bar"><span id="barGrowth" style="width: 0%;"></span></div>
+              <small class="subtle" id="pctGrowth">0% of portfolio</small>
+            </div>
+
+            <div class="info-card allocation-item">
+              <div class="allocation-top">
+                <strong>Index Basket</strong>
+                <span class="positive">+9.8%</span>
+              </div>
+              <p class="allocation-amount" id="allocIndex">$0.00</p>
+              <div class="progress-bar"><span id="barIndex" style="width: 0%;"></span></div>
+              <small class="subtle" id="pctIndex">0% of portfolio</small>
+            </div>
+
+            <div class="info-card allocation-item">
+              <div class="allocation-top">
+                <strong>USDT Treasury</strong>
+                <span class="positive">+6.5%</span>
+              </div>
+              <p class="allocation-amount" id="allocTreasury">$0.00</p>
+              <div class="progress-bar"><span id="barTreasury" style="width: 0%;"></span></div>
+              <small class="subtle" id="pctTreasury">0% of portfolio</small>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- MARKETS -->
+      <section class="page-view hidden" id="marketsView">
+        <p class="eyebrow" data-i18n="marketSnapshot">MARKET SNAPSHOT</p>
+        <h1 data-i18n="markets">Markets</h1>
+
+        <div class="info-card chart-card">
+          <div class="chart-top">
+            <div>
+              <small>SELECTED MARKET</small>
+              <h2 id="chartPair">BTC / USD</h2>
+            </div>
+          </div>
+
+          <h1 id="chartPrice">$67,420.00</h1>
+          <p id="chartChange" class="positive">+1.8%</p>
+
+          <div class="market-selector">
+            <button class="pair-button active" type="button" data-pair="BTC">BTC</button>
+            <button class="pair-button" type="button" data-pair="ETH">ETH</button>
+            <button class="pair-button" type="button" data-pair="EUR">EUR</button>
+          </div>
+
+          <div class="chart-container">
+            <canvas id="marketChart"></canvas>
+          </div>
+
+          <div class="chart-filters">
+            <button class="time-button active" type="button" data-range="1H">1H</button>
+            <button class="time-button" type="button" data-range="24H">24H</button>
+            <button class="time-button" type="button" data-range="7D">7D</button>
+            <button class="time-button" type="button" data-range="1M">1M</button>
+          </div>
+        </div>
+
+        <section class="content-section">
+          <div class="section-heading">
+            <h2>Popular Markets</h2>
+          </div>
+
+          <div class="market-list">
+            <div class="info-card market-row">
+              <div>
+                <strong>Bitcoin</strong>
+                <small>BTC / USD</small>
+              </div>
+              <b>$67,420.00</b>
+              <span class="positive">+1.8%</span>
+            </div>
+
+            <div class="info-card market-row">
+              <div>
+                <strong>Ethereum</strong>
+                <small>ETH / USD</small>
+              </div>
+              <b>$3,520.00</b>
+              <span class="positive">+0.9%</span>
+            </div>
+
+            <div class="info-card market-row">
+              <div>
+                <strong>Euro</strong>
+                <small>EUR / USD</small>
+              </div>
+              <b>$1.08</b>
+              <span class="positive">+0.3%</span>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- PROFILE -->
+      <section class="page-view hidden" id="profileView">
+        <p class="eyebrow" data-i18n="account">ACCOUNT</p>
+        <h1 data-i18n="profile">Profile</h1>
+
+        <div class="info-card profile-card">
+          <div class="avatar" id="profileInitial">V</div>
+          <h2 id="profileName">VELQOR User</h2>
+          <p class="subtle" id="profileUsername">@username</p>
+        </div>
+
+        <button class="button danger full" id="logoutButton" type="button" data-i18n="logout">
+          Log out
+        </button>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" type="button" data-page="home">
+        <span>⌂</span>
+        <small data-i18n="home">Home</small>
+      </button>
+
+      <button class="nav-item" type="button" data-page="wallet">
+        <span>▣</span>
+        <small data-i18n="wallet">Wallet</small>
+      </button>
+
+      <button class="nav-item" type="button" data-page="invest">
+        <span>↗</span>
+        <small data-i18n="investments">Invest</small>
+      </button>
+
+      <button class="nav-item" type="button" data-page="profile">
+        <span>◎</span>
+        <small data-i18n="profile">Profile</small>
+      </button>
+    </nav>
+  </section>
+
+  <!-- DEPOSIT POPUP (USDT TRC20 & BNB BEP20) -->
+  <div id="depositModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="depositTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="pill-badge" id="depositNetworkBadge">USDT · TRC20</span>
+        <button id="closeDepositModal" class="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <h3 id="depositTitle">Deposit Address</h3>
+
+      <div class="market-selector" style="margin-bottom: 12px;">
+        <button class="pair-button active" type="button" data-deposit-coin="USDT_TRC20">USDT (TRC20)</button>
+        <button class="pair-button" type="button" data-deposit-coin="BNB_BEP20">BNB (BEP20)</button>
+      </div>
+
+      <input id="usdtAddress" class="address-input" type="text" value="TRLtHjALGTaUS8UPn9cgxFg2mNaGgdLhvZ" readonly>
+
+      <button id="copyAddressBtn" class="button primary full" type="button">Copy Address</button>
+    </div>
+  </div>
+
+  <!-- WITHDRAW MODAL -->
+  <div id="withdrawModal" class="vq-modal-overlay" aria-hidden="true">
+    <div class="vq-modal-card">
+      <div class="vq-modal-header">
+        <h3>Withdraw Funds</h3>
+        <button id="closeWithdrawModal" class="vq-close-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="withdrawForm">
+        <div class="vq-field">
+          <label for="withdrawNetwork">Network</label>
+          <select id="withdrawNetwork" required>
+            <option value="USDT-TRC20">USDT (TRC20)</option>
+            <option value="BNB-BEP20">BNB (BEP20)</option>
+          </select>
+        </div>
+
+        <div class="vq-field">
+          <label for="withdrawAddress">Wallet Address</label>
+          <input
+            type="text"
+            id="withdrawAddress"
+            placeholder="Paste recipient wallet address"
+            required
+          >
+        </div>
+
+        <div class="vq-field">
+          <label for="withdrawAmount">Amount (USD)</label>
+          <input
+            type="number"
+            id="withdrawAmount"
+            placeholder="0.00"
+            min="1"
+            step="0.01"
+            required
+          >
+        </div>
+
+        <button type="submit" class="vq-submit-btn">Confirm Withdrawal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- WITHDRAW ERROR POPUP -->
+  <div id="withdrawErrorPopup" class="vq-modal-overlay" aria-hidden="true">
+    <div class="vq-modal-card vq-error-card">
+      <div class="vq-error-icon">!</div>
+      <h3>Withdrawal Failed</h3>
+      <p id="withdrawErrorText">
+        Unable to process withdrawal at this time. Please verify your account status or try again later.
+      </p>
+      <button id="closeErrorPopup" class="vq-submit-btn vq-error-btn" type="button">Close</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+</body>
+</html>
