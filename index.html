@@ -61,136 +61,72 @@
 
       <form id="signupForm">
         <label for="fullName" data-i18n="fullName">Full name</label>
-        <input
-          id="fullName"
-          name="fullName"
-          type="text"
-          autocomplete="name"
-          required
-          maxlength="60"
-          placeholder="Your name"
-        >
+        <input id="fullName" name="fullName" type="text" autocomplete="name" required maxlength="60" placeholder="Your name">
 
         <label for="signupEmail">Email Address</label>
-        <input
-          id="signupEmail"
-          name="email"
-          type="email"
-          autocomplete="email"
-          required
-          placeholder="Enter your email"
-        >
+        <input id="signupEmail" name="email" type="email" autocomplete="email" required placeholder="Enter your email">
 
         <label for="newUsername" data-i18n="username">Username</label>
-        <input
-          id="newUsername"
-          name="username"
-          type="text"
-          autocomplete="username"
-          required
-          minlength="3"
-          maxlength="24"
-          placeholder="Choose a username"
-        >
+        <input id="newUsername" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" placeholder="Choose a username">
+
+        <label for="referralCodeInput">Referral Code (Optional)</label>
+        <input id="referralCodeInput" name="referralCode" type="text" maxlength="64" placeholder="Inviter ID or code">
 
         <label for="newPassword">Create Password</label>
-        <input
-          id="newPassword"
-          name="password"
-          type="password"
-          autocomplete="new-password"
-          required
-          minlength="6"
-          placeholder="At least 6 characters"
-        >
+        <input id="newPassword" name="password" type="password" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters">
 
         <label for="confirmPassword">Confirm Password</label>
-        <input
-          id="confirmPassword"
-          name="confirmPassword"
-          type="password"
-          autocomplete="new-password"
-          required
-          minlength="6"
-          placeholder="Enter password again"
-        >
+        <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required minlength="6" placeholder="Enter password again">
 
-        <button class="button primary full" type="submit" data-i18n="createAccount">
-          Create Account
-        </button>
+        <button class="button primary full" type="submit" data-i18n="createAccount">Create Account</button>
       </form>
 
       <p class="auth-switch">
         <span data-i18n="alreadyHave">Already have an account?</span>
-        <button class="text-button" id="signupToLogin" type="button" data-i18n="login">
-          Login
-        </button>
+        <button class="text-button" id="signupToLogin" type="button" data-i18n="login">Login</button>
       </p>
 
-      <button class="back-link" data-go-welcome type="button" data-i18n="back">
-        ← Back
-      </button>
+      <button class="back-link" data-go-welcome type="button" data-i18n="back">← Back</button>
     </div>
   </section>
 
   <!-- LOGIN -->
   <section id="loginPage" class="screen auth-screen hidden">
     <div class="auth-card">
-      <a class="brand auth-brand" href="#" data-go-welcome>
-        VEL<span>QOR</span>
-      </a>
+      <a class="brand auth-brand" href="#" data-go-welcome>VEL<span>QOR</span></a>
 
       <p class="eyebrow">FINANCE WITHOUT BOUNDARIES</p>
 
       <h1 data-i18n="login">Login</h1>
 
-      <p class="subtle" data-i18n="loginCopy">
-        Enter your email and password.
-      </p>
+      <p class="subtle" data-i18n="loginCopy">Enter your email and password.</p>
 
       <form id="loginForm">
         <label for="loginEmail">Email Address</label>
-        <input
-          id="loginEmail"
-          name="email"
-          type="email"
-          autocomplete="email"
-          required
-          placeholder="Your email address"
-        >
+        <input id="loginEmail" name="email" type="email" autocomplete="email" required placeholder="Your email address">
 
         <label for="loginPassword">Password</label>
-        <input
-          id="loginPassword"
-          name="password"
-          type="password"
-          autocomplete="current-password"
-          required
-          placeholder="Your password"
-        >
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="Your password">
 
-        <button class="button primary full" type="submit" data-i18n="login">
-          Login
-        </button>
+        <button class="button primary full" type="submit" data-i18n="login">Login</button>
       </form>
 
       <p class="auth-switch">
         <span data-i18n="noAccount">Don't have an account?</span>
-        <button class="text-button" id="loginToSignup" type="button" data-i18n="createAccount">
-          Create Account
-        </button>
+        <button class="text-button" id="loginToSignup" type="button" data-i18n="createAccount">Create Account</button>
       </p>
 
-      <button class="back-link" data-go-welcome type="button" data-i18n="back">
-        ← Back
-      </button>
+      <button class="back-link" data-go-welcome type="button" data-i18n="back">← Back</button>
     </div>
   </section>
 
   <!-- DASHBOARD -->
   <section id="dashboardPage" class="screen dashboard-screen hidden">
     <header class="dashboard-header">
-      <a class="brand" href="#" data-page="home">VEL<span>QOR</span></a>
+      <div class="header-left">
+        <button id="openSidebarBtn" class="tool-button menu-trigger" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+        <a class="brand" href="#" data-page="home">VEL<span>QOR</span></a>
+      </div>
 
       <div class="header-tools">
         <button class="tool-button" data-theme-toggle type="button">☀️ Light</button>
@@ -205,6 +141,98 @@
       </div>
     </header>
 
+    <!-- SLIDE-OUT SIDEBAR DRAWER -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+    <aside id="sidebarDrawer" class="sidebar-drawer" aria-label="Sidebar navigation" aria-hidden="true">
+      <div class="sidebar-top">
+        <a class="brand" href="#" data-page="home">VEL<span>QOR</span></a>
+        <button id="closeSidebarBtn" class="modal-close" type="button" aria-label="Close menu">✕</button>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="avatar avatar-sm" id="sidebarInitial">V</div>
+        <div>
+          <strong id="sidebarName">VELQOR User</strong>
+          <small class="subtle" id="sidebarEmail">user@velqor.com</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="sidebar-link active" type="button" data-page="home">
+          <span>⌂</span>
+          <span data-i18n="menuDashboard">Dashboard</span>
+        </button>
+
+        <div class="sidebar-group">
+          <button class="sidebar-link sidebar-toggle" type="button" data-collapse="investSubmenu" aria-expanded="false">
+            <span>↗</span>
+            <span data-i18n="menuInvest">Invest</span>
+            <span class="chevron">▾</span>
+          </button>
+          <div class="sidebar-submenu hidden" id="investSubmenu">
+            <button type="button" data-page="invest" data-i18n="investments">Investments &amp; Chart</button>
+            <button type="button" data-page="markets" data-i18n="markets">Markets</button>
+          </div>
+        </div>
+
+        <div class="sidebar-group">
+          <button class="sidebar-link sidebar-toggle" type="button" data-collapse="depositSubmenu" aria-expanded="false">
+            <span>＋</span>
+            <span data-i18n="menuDeposit">Deposit</span>
+            <span class="chevron">▾</span>
+          </button>
+          <div class="sidebar-submenu hidden" id="depositSubmenu">
+            <button type="button" data-action="deposit" data-deposit-coin="USDT_TRC20">USDT (TRC20)</button>
+            <button type="button" data-action="deposit" data-deposit-coin="BNB_BEP20">BNB (BEP20)</button>
+            <button type="button" data-action="deposit" data-deposit-coin="USDC_BEP20">USDC (BEP20)</button>
+            <button type="button" data-action="deposit" data-deposit-coin="BTC">BTC</button>
+          </div>
+        </div>
+
+        <div class="sidebar-group">
+          <button class="sidebar-link sidebar-toggle" type="button" data-collapse="withdrawSubmenu" aria-expanded="false">
+            <span>↗</span>
+            <span data-i18n="menuWithdraw">Withdraw</span>
+            <span class="chevron">▾</span>
+          </button>
+          <div class="sidebar-submenu hidden" id="withdrawSubmenu">
+            <button type="button" data-action="withdraw" data-i18n="withdrawTitle">Withdraw Funds</button>
+            <button type="button" data-page="wallet" data-i18n="transactionHistory">Withdrawal Log</button>
+          </div>
+        </div>
+
+        <button class="sidebar-link" type="button" data-page="transfer">
+          <span>⇄</span>
+          <span data-i18n="menuTransfer">Transfer Money</span>
+        </button>
+
+        <button class="sidebar-link" type="button" data-page="wallet" data-filter="transfer">
+          <span>↺</span>
+          <span data-i18n="menuTransferHistory">Transfer History</span>
+        </button>
+
+        <button class="sidebar-link" type="button" data-page="wallet" data-filter="interest">
+          <span>◔</span>
+          <span data-i18n="menuInterestLog">Interest Log</span>
+        </button>
+
+        <button class="sidebar-link" type="button" data-page="wallet" data-filter="all">
+          <span>▤</span>
+          <span data-i18n="menuTransactions">Transactions</span>
+        </button>
+
+        <button class="sidebar-link" type="button" data-page="referrals">
+          <span>◈</span>
+          <span data-i18n="menuReferrals">Referral Log</span>
+        </button>
+
+        <button class="sidebar-link danger-text" id="sidebarLogoutBtn" type="button" data-i18n="logout">
+          <span>↪</span>
+          <span>Log out</span>
+        </button>
+      </nav>
+    </aside>
+
     <main class="dashboard-main">
 
       <!-- HOME -->
@@ -212,15 +240,8 @@
         <div class="welcome-row">
           <div>
             <p class="eyebrow" data-i18n="overview">ACCOUNT OVERVIEW</p>
-
-            <h1>
-              <span data-i18n="hello">Hello</span>,
-              <span id="greetingName">Investor</span> 👋
-            </h1>
-
-            <p class="subtle" data-i18n="welcomeBack">
-              Welcome back to your dashboard.
-            </p>
+            <h1><span data-i18n="hello">Hello</span>, <span id="greetingName">Investor</span> 👋</h1>
+            <p class="subtle" data-i18n="welcomeBack">Welcome back to your dashboard.</p>
           </div>
         </div>
 
@@ -231,7 +252,6 @@
           </div>
 
           <p class="balance-amount">$0.00</p>
-
           <p class="balance-note" id="homeBalanceNetwork">USDT · TRC20, BNB · BEP20, USDC · BEP20 &amp; BTC</p>
 
           <div class="balance-actions">
@@ -241,9 +261,7 @@
         </article>
 
         <section class="content-section">
-          <div class="section-heading">
-            <h2 data-i18n="quickAccess">Quick Access</h2>
-          </div>
+          <div class="section-heading"><h2 data-i18n="quickAccess">Quick Access</h2></div>
 
           <div class="quick-grid">
             <button class="quick-card" type="button" data-page="wallet">
@@ -258,10 +276,10 @@
               <small data-i18n="investDesc">Track &amp; analyze</small>
             </button>
 
-            <button class="quick-card" type="button" data-page="markets">
-              <span class="quick-icon">⌁</span>
-              <strong data-i18n="markets">Markets</strong>
-              <small data-i18n="marketsDesc">Market overview</small>
+            <button class="quick-card" type="button" data-page="referrals">
+              <span class="quick-icon">◈</span>
+              <strong data-i18n="menuReferrals">Referrals</strong>
+              <small>Earn bonuses</small>
             </button>
 
             <button class="quick-card" type="button" data-page="profile">
@@ -273,9 +291,7 @@
         </section>
 
         <section class="content-section">
-          <div class="section-heading">
-            <h2 data-i18n="investmentOverview">Investment overview</h2>
-          </div>
+          <div class="section-heading"><h2 data-i18n="investmentOverview">Investment overview</h2></div>
 
           <div class="info-card overview-card">
             <div>
@@ -302,9 +318,7 @@
           </div>
 
           <div class="info-card activity-list" id="homeActivityList">
-            <div class="activity-row">
-              <small class="subtle">No transactions yet.</small>
-            </div>
+            <div class="activity-row"><small class="subtle">No transactions yet.</small></div>
           </div>
         </section>
       </section>
@@ -326,12 +340,18 @@
         </article>
 
         <section class="content-section">
-          <h2 data-i18n="transactionHistory">Transaction history</h2>
+          <div class="section-heading">
+            <h2 data-i18n="transactionHistory">Transaction history</h2>
+            <div class="filter-pills" id="walletFilterPills">
+              <button class="pill-btn active" type="button" data-tx-filter="all">All</button>
+              <button class="pill-btn" type="button" data-tx-filter="deposit">Deposits</button>
+              <button class="pill-btn" type="button" data-tx-filter="transfer">Transfers</button>
+              <button class="pill-btn" type="button" data-tx-filter="interest">Interest</button>
+            </div>
+          </div>
 
           <div class="info-card activity-list" id="walletActivityList">
-            <div class="activity-row">
-              <small class="subtle">No transactions yet.</small>
-            </div>
+            <div class="activity-row"><small class="subtle">No transactions yet.</small></div>
           </div>
         </section>
       </section>
@@ -341,13 +361,58 @@
         <p class="eyebrow" data-i18n="explore">PORTFOLIO ANALYTICS</p>
         <h1 data-i18n="investments">Investments</h1>
 
+        <div class="info-card chart-card live-invest-card">
+          <div class="chart-top">
+            <div>
+              <div class="live-row">
+                <small>LIVE MARKET CHART</small>
+                <span class="live-badge"><i class="live-dot"></i> LIVE</span>
+              </div>
+              <h2 id="investLivePair">BTC / USD</h2>
+            </div>
+            <span class="pill-badge" id="investApyBadge">+14.2% APY</span>
+          </div>
+
+          <div class="live-price-row">
+            <h1 id="investLivePrice">$0.00</h1>
+            <span id="investLiveDelta" class="positive">0.00%</span>
+          </div>
+
+          <div class="market-selector">
+            <button class="live-symbol-btn active" type="button" data-symbol="BTCUSDT">BTC</button>
+            <button class="live-symbol-btn" type="button" data-symbol="BNBUSDT">BNB</button>
+            <button class="live-symbol-btn" type="button" data-symbol="ETHUSDT">ETH</button>
+          </div>
+
+          <div id="liveTradingChart" class="tv-chart-box"></div>
+
+          <div class="chart-filters">
+            <button class="live-interval-btn active" type="button" data-interval="15m">15m</button>
+            <button class="live-interval-btn" type="button" data-interval="1h">1H</button>
+            <button class="live-interval-btn" type="button" data-interval="4h">4H</button>
+            <button class="live-interval-btn" type="button" data-interval="1d">1D</button>
+          </div>
+
+          <div class="trade-box">
+            <div class="trade-meta">
+              <small class="subtle">Available: <strong id="tradeAvailableBalance">$0.00</strong></small>
+              <small class="subtle">Held (<span id="tradeAssetLabel">BTC</span>): <strong id="tradeHeldAmount">$0.00</strong></small>
+            </div>
+            <div class="trade-inputs">
+              <input id="tradeAmountInput" type="number" min="1" step="0.01" placeholder="Amount (USD)">
+              <button id="buyAssetBtn" class="button primary" type="button">Buy</button>
+              <button id="sellAssetBtn" class="button secondary" type="button">Sell</button>
+            </div>
+            <small class="subtle" id="tradeStatusMsg"></small>
+          </div>
+        </div>
+
         <div class="info-card chart-card">
           <div class="chart-top">
             <div>
               <small>INVESTMENT PORTFOLIO</small>
               <h2 id="investPlanTitle">Growth Pool</h2>
             </div>
-            <span class="pill-badge" id="investApyBadge">+14.2% APY</span>
           </div>
 
           <h1 id="investValue">$0.00</h1>
@@ -359,9 +424,7 @@
             <button class="invest-plan-btn" type="button" data-plan="treasury">USDT Treasury</button>
           </div>
 
-          <div class="chart-container">
-            <canvas id="investChart"></canvas>
-          </div>
+          <div class="chart-container"><canvas id="investChart"></canvas></div>
 
           <div class="chart-filters">
             <button class="invest-range-btn active" type="button" data-irange="1W">1W</button>
@@ -372,36 +435,25 @@
         </div>
 
         <section class="content-section">
-          <div class="section-heading">
-            <h2>Allocation Breakdown</h2>
-          </div>
+          <div class="section-heading"><h2>Allocation Breakdown</h2></div>
 
           <div class="allocation-grid">
             <div class="info-card allocation-item">
-              <div class="allocation-top">
-                <strong>Growth Pool</strong>
-                <span class="positive">+14.2%</span>
-              </div>
+              <div class="allocation-top"><strong>Growth Pool</strong><span class="positive">+14.2%</span></div>
               <p class="allocation-amount" id="allocGrowth">$0.00</p>
               <div class="progress-bar"><span id="barGrowth" style="width: 0%;"></span></div>
               <small class="subtle" id="pctGrowth">0% of portfolio</small>
             </div>
 
             <div class="info-card allocation-item">
-              <div class="allocation-top">
-                <strong>Index Basket</strong>
-                <span class="positive">+9.8%</span>
-              </div>
+              <div class="allocation-top"><strong>Index Basket</strong><span class="positive">+9.8%</span></div>
               <p class="allocation-amount" id="allocIndex">$0.00</p>
               <div class="progress-bar"><span id="barIndex" style="width: 0%;"></span></div>
               <small class="subtle" id="pctIndex">0% of portfolio</small>
             </div>
 
             <div class="info-card allocation-item">
-              <div class="allocation-top">
-                <strong>USDT Treasury</strong>
-                <span class="positive">+6.5%</span>
-              </div>
+              <div class="allocation-top"><strong>USDT Treasury</strong><span class="positive">+6.5%</span></div>
               <p class="allocation-amount" id="allocTreasury">$0.00</p>
               <div class="progress-bar"><span id="barTreasury" style="width: 0%;"></span></div>
               <small class="subtle" id="pctTreasury">0% of portfolio</small>
@@ -417,14 +469,11 @@
 
         <div class="info-card chart-card">
           <div class="chart-top">
-            <div>
-              <small>SELECTED MARKET</small>
-              <h2 id="chartPair">BTC / USD</h2>
-            </div>
+            <div><small>SELECTED MARKET</small><h2 id="chartPair">BTC / USD</h2></div>
           </div>
 
-          <h1 id="chartPrice">$67,420.00</h1>
-          <p id="chartChange" class="positive">+1.8%</p>
+          <h1 id="chartPrice">$0.00</h1>
+          <p id="chartChange" class="positive">0.0%</p>
 
           <div class="market-selector">
             <button class="pair-button active" type="button" data-pair="BTC">BTC</button>
@@ -432,9 +481,7 @@
             <button class="pair-button" type="button" data-pair="EUR">EUR</button>
           </div>
 
-          <div class="chart-container">
-            <canvas id="marketChart"></canvas>
-          </div>
+          <div class="chart-container"><canvas id="marketChart"></canvas></div>
 
           <div class="chart-filters">
             <button class="time-button active" type="button" data-range="1H">1H</button>
@@ -445,39 +492,75 @@
         </div>
 
         <section class="content-section">
-          <div class="section-heading">
-            <h2>Popular Markets</h2>
-          </div>
+          <div class="section-heading"><h2>Popular Markets</h2></div>
 
           <div class="market-list">
             <div class="info-card market-row">
-              <div>
-                <strong>Bitcoin</strong>
-                <small>BTC / USD</small>
-              </div>
-              <b>$67,420.00</b>
-              <span class="positive">+1.8%</span>
+              <div><strong>Bitcoin</strong><small>BTC / USD</small></div>
+              <b id="marketRowBtc">$0.00</b>
+              <span class="positive" id="marketRowBtcChange">0.0%</span>
             </div>
 
             <div class="info-card market-row">
-              <div>
-                <strong>Ethereum</strong>
-                <small>ETH / USD</small>
-              </div>
-              <b>$3,520.00</b>
-              <span class="positive">+0.9%</span>
+              <div><strong>Ethereum</strong><small>ETH / USD</small></div>
+              <b id="marketRowEth">$0.00</b>
+              <span class="positive" id="marketRowEthChange">0.0%</span>
             </div>
 
             <div class="info-card market-row">
-              <div>
-                <strong>Euro</strong>
-                <small>EUR / USD</small>
-              </div>
-              <b>$1.08</b>
+              <div><strong>Euro</strong><small>EUR / USD</small></div>
+              <b id="marketRowEur">$1.08</b>
               <span class="positive">+0.3%</span>
             </div>
           </div>
         </section>
+      </section>
+
+      <!-- REFERRALS -->
+      <section class="page-view hidden" id="referralsView">
+        <p class="eyebrow">INVITE &amp; EARN</p>
+        <h1 data-i18n="menuReferrals">Referral Log</h1>
+
+        <div class="info-card referral-card">
+          <label for="referralLinkInput">Your Referral Link</label>
+          <div class="referral-copy-row">
+            <input id="referralLinkInput" class="address-input" type="text" readonly value="">
+            <button id="copyReferralBtn" class="button primary" type="button">Copy</button>
+          </div>
+          <small class="subtle">Earn a referral bonus when your invited friend signs up and completes their first approved deposit.</small>
+        </div>
+
+        <div class="info-card overview-card">
+          <div><span class="subtle">Invited users</span><strong id="referralCount">0</strong></div>
+          <div><span class="subtle">Bonus earned</span><strong id="referralEarned" class="positive">$0.00</strong></div>
+        </div>
+
+        <section class="content-section">
+          <h2>Referral History</h2>
+          <div class="info-card activity-list" id="referralList">
+            <div class="activity-row"><small class="subtle">No referrals recorded yet.</small></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- TRANSFER MONEY -->
+      <section class="page-view hidden" id="transferView">
+        <p class="eyebrow">INTERNAL TRANSFER</p>
+        <h1 data-i18n="menuTransfer">Transfer Money</h1>
+
+        <form id="transferForm" class="info-card stack-form">
+          <label for="transferRecipient">Recipient Email or Username</label>
+          <input id="transferRecipient" type="text" required placeholder="investor@velqor.com">
+
+          <label for="transferAmount">Amount (USD)</label>
+          <input id="transferAmount" type="number" min="1" step="0.01" required placeholder="25.00">
+
+          <label for="transferNote">Note (Optional)</label>
+          <input id="transferNote" type="text" maxlength="100" placeholder="Payment note">
+
+          <button class="button primary full" type="submit">Request Transfer</button>
+          <small class="subtle" id="transferStatusText"></small>
+        </form>
       </section>
 
       <!-- PROFILE -->
@@ -491,34 +574,17 @@
           <p class="subtle" id="profileUsername">@username</p>
         </div>
 
-        <button class="button danger full" id="logoutButton" type="button" data-i18n="logout">
-          Log out
-        </button>
+        <button class="button danger full" id="logoutButton" type="button" data-i18n="logout">Log out</button>
       </section>
 
     </main>
 
     <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-nav" aria-label="Main navigation">
-      <button class="nav-item active" type="button" data-page="home">
-        <span>⌂</span>
-        <small data-i18n="home">Home</small>
-      </button>
-
-      <button class="nav-item" type="button" data-page="wallet">
-        <span>▣</span>
-        <small data-i18n="wallet">Wallet</small>
-      </button>
-
-      <button class="nav-item" type="button" data-page="invest">
-        <span>↗</span>
-        <small data-i18n="investments">Invest</small>
-      </button>
-
-      <button class="nav-item" type="button" data-page="profile">
-        <span>◎</span>
-        <small data-i18n="profile">Profile</small>
-      </button>
+      <button class="nav-item active" type="button" data-page="home"><span>⌂</span><small data-i18n="home">Home</small></button>
+      <button class="nav-item" type="button" data-page="wallet"><span>▣</span><small data-i18n="wallet">Wallet</small></button>
+      <button class="nav-item" type="button" data-page="invest"><span>↗</span><small data-i18n="investments">Invest</small></button>
+      <button class="nav-item" type="button" data-page="profile"><span>◎</span><small data-i18n="profile">Profile</small></button>
     </nav>
   </section>
 
@@ -541,11 +607,20 @@
 
       <input id="usdtAddress" class="address-input" type="text" value="TRLtHjALGTaUS8UPn9cgxFg2mNaGgdLhvZ" readonly>
 
-      <small class="subtle deposit-note" data-i18n="depositArrivalNote">
-        Funds usually arrive within 5–10 minutes after network confirmation.
-      </small>
+      <small class="subtle deposit-note" data-i18n="depositArrivalNote">Funds usually arrive within 5–10 minutes after network confirmation.</small>
 
       <button id="copyAddressBtn" class="button primary full" type="button" data-i18n="copyAddress">Copy Address</button>
+
+      <div class="deposit-confirm-box">
+        <label for="depositAmountInput">Amount Sent (USD)</label>
+        <input id="depositAmountInput" type="number" min="1" step="0.01" placeholder="e.g. 100">
+
+        <label for="depositTxidInput">Transaction Hash / TXID (Optional)</label>
+        <input id="depositTxidInput" type="text" maxlength="140" placeholder="Paste TXID or note">
+
+        <button id="confirmDepositBtn" class="button secondary full" type="button">I've Sent Payment</button>
+        <small class="subtle" id="depositStatusMsg"></small>
+      </div>
     </div>
   </div>
 
@@ -570,27 +645,13 @@
 
         <div class="vq-field">
           <label for="withdrawAddress" data-i18n="addressLabel">Wallet Address</label>
-          <input
-            type="text"
-            id="withdrawAddress"
-            placeholder="Paste recipient wallet address"
-            required
-          >
+          <input type="text" id="withdrawAddress" placeholder="Paste recipient wallet address" required>
         </div>
 
         <div class="vq-field">
           <label for="withdrawAmount" data-i18n="amountLabel">Amount (USD)</label>
-          <input
-            type="number"
-            id="withdrawAmount"
-            placeholder="0.00"
-            min="1"
-            step="0.01"
-            required
-          >
+          <input type="number" id="withdrawAmount" placeholder="0.00" min="1" step="0.01" required>
         </div>
-
-       
 
         <button type="submit" class="vq-submit-btn" data-i18n="confirmWithdraw">Confirm Withdrawal</button>
       </form>
@@ -602,9 +663,7 @@
     <div class="vq-modal-card vq-error-card" id="withdrawStatusCard">
       <div class="vq-error-icon" id="withdrawStatusIcon">!</div>
       <h3 id="withdrawStatusTitle" data-i18n="withdrawFailedTitle">Withdrawal Failed</h3>
-      <p id="withdrawErrorText">
-        Unable to process withdrawal at this time. Please verify your account status or try again later.
-      </p>
+      <p id="withdrawErrorText">Unable to process withdrawal at this time. Please verify your account status or try again later.</p>
       <div class="vq-status-actions">
         <button id="withdrawGoHomeBtn" class="vq-submit-btn" type="button" data-i18n="goToHome">Go to Home</button>
         <button id="closeErrorPopup" class="vq-submit-btn vq-error-btn" type="button" data-i18n="closeBtn">Close</button>
@@ -616,6 +675,7 @@
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
 </body>
