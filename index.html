@@ -197,7 +197,7 @@
           </button>
           <div class="sidebar-submenu hidden" id="withdrawSubmenu">
             <button type="button" data-action="withdraw" data-i18n="withdrawTitle">Withdraw Funds</button>
-            <button type="button" data-page="wallet" data-i18n="transactionHistory">Withdrawal Log</button>
+            <button type="button" data-page="wallet" data-filter="withdrawal" data-i18n="transactionHistory">Withdrawal Log</button>
           </div>
         </div>
 
@@ -345,6 +345,7 @@
             <div class="filter-pills" id="walletFilterPills">
               <button class="pill-btn active" type="button" data-tx-filter="all">All</button>
               <button class="pill-btn" type="button" data-tx-filter="deposit">Deposits</button>
+              <button class="pill-btn" type="button" data-tx-filter="withdrawal">Withdrawals</button>
               <button class="pill-btn" type="button" data-tx-filter="transfer">Transfers</button>
               <button class="pill-btn" type="button" data-tx-filter="interest">Interest</button>
             </div>
@@ -667,6 +668,21 @@
       <div class="vq-status-actions">
         <button id="withdrawGoHomeBtn" class="vq-submit-btn" type="button" data-i18n="goToHome">Go to Home</button>
         <button id="closeErrorPopup" class="vq-submit-btn vq-error-btn" type="button" data-i18n="closeBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSACTION RECEIPT SLIP MODAL -->
+  <div id="txReceiptModal" class="vq-modal hidden" aria-hidden="true">
+    <div class="vq-modal-card" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+      <div class="vq-modal-head">
+        <h3 id="receiptTitle">Transaction Receipt</h3>
+        <button id="closeReceiptModal" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="receiptBody" class="receipt-slip"></div>
+      <div class="vq-modal-actions">
+        <button id="copyReceiptIdBtn" class="btn secondary" type="button">Copy ID</button>
+        <button id="doneReceiptBtn" class="btn primary" type="button">Done</button>
       </div>
     </div>
   </div>
