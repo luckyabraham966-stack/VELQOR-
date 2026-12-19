@@ -24,6 +24,16 @@ const DEPOSIT_ADDRESSES = {
     badge: "BNB · BEP20",
     label: "BNB BEP20",
     address: "0x1c0bb3f9169ae256df7ef98124d62a14dbd86473"
+  },
+  USDC_BEP20: {
+    badge: "USDC · BEP20",
+    label: "USDC BEP20",
+    address: "0x1c0bb3f9169ae256df7ef98124d62a14dbd86473"
+  },
+  BTC: {
+    badge: "BTC · Bitcoin",
+    label: "BTC (Bitcoin)",
+    address: "1GiUUMN2ayTsSGVvbt5ztR88xpsbxC6LpH"
   }
 };
 
@@ -56,6 +66,7 @@ const marketCanvas = $("#marketChart");
 const marketContext = marketCanvas ? marketCanvas.getContext("2d") : null;
 
 let currentUser = null;
+let currentBalance = 0;
 let currentLanguage = localStorage.getItem("velqorLanguage") || "en";
 let investSeries = [];
 let marketPrices = [];
@@ -110,7 +121,28 @@ const translations = {
     marketSnapshot: "MARKET SNAPSHOT",
     account: "ACCOUNT",
     logout: "Log out",
-    home: "Home"
+    home: "Home",
+    depositTitle: "Deposit Address",
+    depositArrivalNote: "Funds usually arrive within 5–10 minutes after network confirmation.",
+    copyAddress: "Copy Address",
+    copiedAddress: "Copied!",
+    withdrawTitle: "Withdraw Funds",
+    networkLabel: "Network",
+    addressLabel: "Wallet Address",
+    amountLabel: "Amount (USD)",
+    pinLabel: "4-Digit Withdrawal PIN",
+    confirmWithdraw: "Confirm Withdrawal",
+    processingBtn: "Processing...",
+    withdrawFailedTitle: "Withdrawal Failed",
+    withdrawProcessingTitle: "Withdrawal Processing",
+    txProcessingMsg: "Your withdrawal is currently processing. Please allow some time for network confirmation.",
+    txErrorMsg: "Withdrawal could not be processed. Please contact support or try again later.",
+    insufficientZero: "Insufficient funds. Your available balance is $0.00. Please deposit funds to withdraw.",
+    insufficientPartial: "Insufficient funds. Your available balance is",
+    invalidWithdraw: "Please enter a valid wallet address and withdrawal amount.",
+    invalidPin: "Please enter a valid 4-digit withdrawal PIN.",
+    goToHome: "Go to Home",
+    closeBtn: "Close"
   },
 
   fr: {
@@ -157,7 +189,28 @@ const translations = {
     marketSnapshot: "APERÇU DU MARCHÉ",
     account: "COMPTE",
     logout: "Déconnexion",
-    home: "Accueil"
+    home: "Accueil",
+    depositTitle: "Adresse de dépôt",
+    depositArrivalNote: "Les fonds arrivent généralement dans 5 à 10 minutes après confirmation du réseau.",
+    copyAddress: "Copier l'adresse",
+    copiedAddress: "Copié !",
+    withdrawTitle: "Retirer des fonds",
+    networkLabel: "Réseau",
+    addressLabel: "Adresse du portefeuille",
+    amountLabel: "Montant (USD)",
+    pinLabel: "Code PIN de retrait (4 chiffres)",
+    confirmWithdraw: "Confirmer le retrait",
+    processingBtn: "Traitement...",
+    withdrawFailedTitle: "Échec du retrait",
+    withdrawProcessingTitle: "Retrait en cours",
+    txProcessingMsg: "Votre retrait est en cours de traitement. Veuillez patienter pour la confirmation du réseau.",
+    txErrorMsg: "Le retrait n'a pas pu être traité. Veuillez contacter le support ou réessayer plus tard.",
+    insufficientZero: "Fonds insuffisants. Votre solde disponible est de 0,00 $. Veuillez déposer des fonds.",
+    insufficientPartial: "Fonds insuffisants. Votre solde disponible est de",
+    invalidWithdraw: "Veuillez saisir une adresse de portefeuille et un montant valides.",
+    invalidPin: "Veuillez saisir un code PIN de retrait à 4 chiffres.",
+    goToHome: "Aller à l'accueil",
+    closeBtn: "Fermer"
   },
 
   es: {
@@ -204,7 +257,28 @@ const translations = {
     marketSnapshot: "RESUMEN DEL MERCADO",
     account: "CUENTA",
     logout: "Cerrar sesión",
-    home: "Inicio"
+    home: "Inicio",
+    depositTitle: "Dirección de depósito",
+    depositArrivalNote: "Los fondos suelen llegar en 5 a 10 minutos tras la confirmación de la red.",
+    copyAddress: "Copiar dirección",
+    copiedAddress: "¡Copiado!",
+    withdrawTitle: "Retirar fondos",
+    networkLabel: "Red",
+    addressLabel: "Dirección de billetera",
+    amountLabel: "Monto (USD)",
+    pinLabel: "PIN de retiro de 4 dígitos",
+    confirmWithdraw: "Confirmar retiro",
+    processingBtn: "Procesando...",
+    withdrawFailedTitle: "Error en el retiro",
+    withdrawProcessingTitle: "Retiro en proceso",
+    txProcessingMsg: "Tu retiro se está procesando. Espera un momento para la confirmación de la red.",
+    txErrorMsg: "No se pudo procesar el retiro. Contacta con soporte o inténtalo más tarde.",
+    insufficientZero: "Fondos insuficientes. Tu saldo disponible es $0.00. Deposita fondos para retirar.",
+    insufficientPartial: "Fondos insuficientes. Tu saldo disponible es",
+    invalidWithdraw: "Introduce una dirección de billetera y un monto válidos.",
+    invalidPin: "Introduce un PIN de retiro válido de 4 dígitos.",
+    goToHome: "Ir al inicio",
+    closeBtn: "Cerrar"
   },
 
   pt: {
@@ -251,7 +325,28 @@ const translations = {
     marketSnapshot: "RESUMO DO MERCADO",
     account: "CONTA",
     logout: "Sair",
-    home: "Início"
+    home: "Início",
+    depositTitle: "Endereço de depósito",
+    depositArrivalNote: "Os fundos geralmente chegam em 5 a 10 minutos após a confirmação da rede.",
+    copyAddress: "Copiar endereço",
+    copiedAddress: "Copiado!",
+    withdrawTitle: "Sacar fundos",
+    networkLabel: "Rede",
+    addressLabel: "Endereço da carteira",
+    amountLabel: "Valor (USD)",
+    pinLabel: "PIN de saque de 4 dígitos",
+    confirmWithdraw: "Confirmar saque",
+    processingBtn: "Processando...",
+    withdrawFailedTitle: "Falha no saque",
+    withdrawProcessingTitle: "Saque em processamento",
+    txProcessingMsg: "Seu saque está sendo processado. Aguarde a confirmação da rede.",
+    txErrorMsg: "Não foi possível processar o saque. Entre em contato com o suporte ou tente novamente.",
+    insufficientZero: "Fundos insuficientes. Seu saldo disponível é $0.00. Deposite fundos para sacar.",
+    insufficientPartial: "Fundos insuficientes. Seu saldo disponível é",
+    invalidWithdraw: "Insira um endereço de carteira e um valor válidos.",
+    invalidPin: "Insira um PIN de saque válido de 4 dígitos.",
+    goToHome: "Ir para o início",
+    closeBtn: "Fechar"
   },
 
   ar: {
@@ -298,7 +393,28 @@ const translations = {
     marketSnapshot: "ملخص السوق",
     account: "الحساب",
     logout: "تسجيل الخروج",
-    home: "الرئيسية"
+    home: "الرئيسية",
+    depositTitle: "عنوان الإيداع",
+    depositArrivalNote: "تصل الأموال عادةً خلال 5 إلى 10 دقائق بعد تأكيد الشبكة.",
+    copyAddress: "نسخ العنوان",
+    copiedAddress: "تم النسخ!",
+    withdrawTitle: "سحب الأموال",
+    networkLabel: "الشبكة",
+    addressLabel: "عنوان المحفظة",
+    amountLabel: "المبلغ (USD)",
+    pinLabel: "رمز PIN للسحب (4 أرقام)",
+    confirmWithdraw: "تأكيد السحب",
+    processingBtn: "جاري المعالجة...",
+    withdrawFailedTitle: "فشل السحب",
+    withdrawProcessingTitle: "السحب قيد المعالجة",
+    txProcessingMsg: "جاري معالجة السحب الخاص بك. يرجى الانتظار لتأكيد الشبكة.",
+    txErrorMsg: "تعذر معالجة السحب. يرجى التواصل مع الدعم أو المحاولة لاحقاً.",
+    insufficientZero: "رصيد غير كافٍ. رصيدك المتاح هو 0.00 دولار. يرجى إيداع أموال للسحب.",
+    insufficientPartial: "رصيد غير كافٍ. رصيدك المتاح هو",
+    invalidWithdraw: "يرجى إدخال عنوان محفظة ومبلغ صحيحين.",
+    invalidPin: "يرجى إدخال رمز PIN صحيح مكوّن من 4 أرقام.",
+    goToHome: "العودة للرئيسية",
+    closeBtn: "إغلاق"
   }
 };
 
@@ -329,7 +445,6 @@ function renderLineChart(canvas, context, series) {
   const maxVal = Math.max(...series);
   const diff = maxVal - minVal || 1;
 
-  // Grid lines
   context.strokeStyle = muted;
   context.globalAlpha = 0.15;
   context.lineWidth = 1;
@@ -344,7 +459,6 @@ function renderLineChart(canvas, context, series) {
 
   context.globalAlpha = 1;
 
-  // Area fill
   const gradient = context.createLinearGradient(0, 0, 0, height);
   gradient.addColorStop(0, "rgba(32, 214, 155, 0.25)");
   gradient.addColorStop(1, "rgba(32, 214, 155, 0)");
@@ -370,7 +484,6 @@ function renderLineChart(canvas, context, series) {
   context.fillStyle = gradient;
   context.fill();
 
-  // Latest point dot
   const lastX = width - padding;
   const lastY =
     height -
@@ -517,6 +630,7 @@ async function loadUserWalletAndTransactions(userId) {
 
     const balance = Number(wallet?.balance ?? 0);
     const portfolio = Number(wallet?.portfolio_value ?? 0);
+    currentBalance = balance;
 
     $$(".balance-amount").forEach(el => {
       el.textContent = formatUsd(balance);
@@ -540,6 +654,7 @@ async function loadUserWalletAndTransactions(userId) {
 }
 
 function resetDashboardDisplays() {
+  currentBalance = 0;
   $$(".balance-amount").forEach(el => {
     el.textContent = "$0.00";
   });
@@ -801,7 +916,7 @@ $$("[data-language]").forEach(select => {
 applyLanguage(currentLanguage);
 
 /* ==========================================
-   13. DEPOSIT POPUP (USDT TRC20 & BNB BEP20)
+   13. DEPOSIT & WITHDRAW MODALS
 ========================================== */
 
 const depositModal = $("#depositModal");
@@ -837,8 +952,12 @@ const withdrawModal = $("#withdrawModal");
 const closeWithdrawModal = $("#closeWithdrawModal");
 const withdrawForm = $("#withdrawForm");
 const withdrawErrorPopup = $("#withdrawErrorPopup");
+const withdrawStatusCard = $("#withdrawStatusCard");
+const withdrawStatusIcon = $("#withdrawStatusIcon");
+const withdrawStatusTitle = $("#withdrawStatusTitle");
 const withdrawErrorText = $("#withdrawErrorText");
 const closeErrorPopup = $("#closeErrorPopup");
+const withdrawGoHomeBtn = $("#withdrawGoHomeBtn");
 
 function openVqModal(el) {
   if (!el) return;
@@ -852,6 +971,26 @@ function closeVqModal(el) {
   el.classList.remove("active");
   el.classList.add("hidden");
   el.setAttribute("aria-hidden", "true");
+}
+
+function setWithdrawPopupState(mode, message) {
+  const t = translations[currentLanguage] || translations.en;
+  const isProcessing = mode === "processing";
+
+  if (withdrawStatusCard) {
+    withdrawStatusCard.classList.toggle("is-processing", isProcessing);
+  }
+  if (withdrawStatusIcon) {
+    withdrawStatusIcon.textContent = isProcessing ? "⏳" : "!";
+  }
+  if (withdrawStatusTitle) {
+    withdrawStatusTitle.textContent = isProcessing
+      ? t.withdrawProcessingTitle
+      : t.withdrawFailedTitle;
+  }
+  if (withdrawErrorText) {
+    withdrawErrorText.textContent = message;
+  }
 }
 
 closeVqModal(withdrawModal);
@@ -879,24 +1018,65 @@ withdrawModal?.addEventListener("click", event => {
   }
 });
 
+withdrawGoHomeBtn?.addEventListener("click", () => {
+  closeVqModal(withdrawErrorPopup);
+  showDashboardPage("home");
+});
+
 withdrawForm?.addEventListener("submit", event => {
   event.preventDefault();
 
+  const t = translations[currentLanguage] || translations.en;
   const network = $("#withdrawNetwork")?.value || "USDT-TRC20";
   const address = $("#withdrawAddress")?.value.trim() || "";
   const amount = parseFloat($("#withdrawAmount")?.value);
+  const submitBtn = withdrawForm.querySelector("button[type='submit']");
 
-  if (withdrawErrorText) {
-    if (!address || isNaN(amount) || amount <= 0) {
-      withdrawErrorText.textContent =
-        "Please enter a valid wallet address and withdrawal amount.";
-    } else {
-      withdrawErrorText.textContent = `Withdrawal of $${amount.toFixed(2)} via ${network} could not be processed. Please contact support or try again later.`;
-    }
+  if (!address || isNaN(amount) || amount <= 0) {
+    setWithdrawPopupState("error", t.invalidWithdraw);
+    closeVqModal(withdrawModal);
+    openVqModal(withdrawErrorPopup);
+    return;
   }
 
-  closeVqModal(withdrawModal);
-  openVqModal(withdrawErrorPopup);
+  
+  if (currentBalance <= 0 || amount > currentBalance) {
+    const msg =
+      currentBalance <= 0
+        ? t.insufficientZero
+        : `${t.insufficientPartial} ${formatUsd(currentBalance)}.`;
+    setWithdrawPopupState("error", msg);
+    closeVqModal(withdrawModal);
+    openVqModal(withdrawErrorPopup);
+    return;
+  }
+
+  const originalText = submitBtn ? submitBtn.textContent : t.confirmWithdraw;
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = t.processingBtn;
+  }
+
+  // ~85% Processing, ~15% Error
+  const showError = Math.random() < 0.15;
+
+  setTimeout(() => {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
+
+    closeVqModal(withdrawModal);
+    withdrawForm.reset();
+
+    if (showError) {
+      setWithdrawPopupState("error", `${t.txErrorMsg} (${formatUsd(amount)} · ${network})`);
+    } else {
+      setWithdrawPopupState("processing", `${t.txProcessingMsg} (${formatUsd(amount)} · ${network})`);
+    }
+
+    openVqModal(withdrawErrorPopup);
+  }, 1500);
 });
 
 closeErrorPopup?.addEventListener("click", () => closeVqModal(withdrawErrorPopup));
@@ -919,6 +1099,7 @@ depositModal?.addEventListener("click", event => {
 copyAddressBtn?.addEventListener("click", async () => {
   if (!depositAddressInput) return;
 
+  const t = translations[currentLanguage] || translations.en;
   const info = DEPOSIT_ADDRESSES[selectedDepositCoin] || DEPOSIT_ADDRESSES.USDT_TRC20;
 
   try {
@@ -928,11 +1109,11 @@ copyAddressBtn?.addEventListener("click", async () => {
     document.execCommand("copy");
   }
 
-  copyAddressBtn.textContent = "Copied!";
+  copyAddressBtn.textContent = t.copiedAddress;
   showToast(`${info.label} address copied!`);
 
   setTimeout(() => {
-    copyAddressBtn.textContent = "Copy Address";
+    copyAddressBtn.textContent = t.copyAddress;
   }, 1500);
 });
 
