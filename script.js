@@ -33,6 +33,7 @@ let currentBalance = 0;
 let currentHoldings = { BTC: 0, BNB: 0, ETH: 0 };
 let allTransactions = [];
 let activeTxFilter = "all";
+let activeReceiptTx = null;
 let currentLanguage = localStorage.getItem("velqorLanguage") || "en";
 let investSeries = [];
 let marketPrices = [];
@@ -105,6 +106,25 @@ const translations = {
 
 const getDict = () => translations[currentLanguage] || translations.en;
 const formatUsd = a => "$" + (Number(a) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function escapeHtml(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatTxDateTime(isoString) {
+  if (!isoString) return "";
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return String(isoString);
+  const locale = currentLanguage === "ar" ? "ar-EG" : "en-US";
+  const datePart = d.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" });
+  const timePart = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  return `${datePart} · ${timePart}`;
+}
 
 function renderLineChart(canvas, context, series) {
   if (!canvas || !context || !series || series.length < 2) return;
@@ -280,7 +300,6 @@ const sidebarDrawer = $("#sidebarDrawer"), sidebarBackdrop = $("#sidebarBackdrop
 const openSidebar = () => { sidebarDrawer?.classList.add("open"); sidebarDrawer?.setAttribute("aria-hidden", "false"); sidebarBackdrop?.classList.remove("hidden"); openSidebarBtn?.setAttribute("aria-expanded", "true"); };
 const closeSidebar = () => { sidebarDrawer?.classList.remove("open"); sidebarDrawer?.setAttribute("aria-hidden", "true"); sidebarBackdrop?.classList.add("hidden"); openSidebarBtn?.setAttribute("aria-expanded", "false"); };
 openSidebarBtn?.addEventListener("click", openSidebar); $("#closeSidebarBtn")?.addEventListener("click", closeSidebar); sidebarBackdrop?.addEventListener("click", closeSidebar);
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeSidebar(); });
 
 $$(".sidebar-toggle").forEach(btn => btn.addEventListener("click", () => {
   const target = document.getElementById(btn.dataset.collapse);
@@ -307,6 +326,63 @@ function showToast(msg) {
   toast.textContent = msg; toast.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
 }
+
+/* RECEIPT SLIP MODAL */
+const txReceiptModal = $("#txReceiptModal");
+const closeReceiptModalBtn = $("#closeReceiptModal");
+const doneReceiptBtn = $("#doneReceiptBtn");
+const copyReceiptIdBtn = $("#copyReceiptIdBtn");
+
+function closeReceiptModal() {
+  if (!txReceiptModal) return;
+  txReceiptModal.classList.add("hidden");
+  txReceiptModal.setAttribute("aria-hidden", "true");
+  activeReceiptTx = null;
+}
+
+function openReceiptModal(tx) {
+  if (!txReceiptModal || !tx) return;
+  activeReceiptTx = tx;
+  const isCredit = tx.type === "deposit" || tx.type === "reward" || tx.type === "referral_bonus" || tx.type === "interest" || tx.type === "trade_sell";
+  const body = $("#receiptBody");
+  if (body) {
+    body.innerHTML = `
+      <div class="receipt-row"><span>Type</span><strong>${escapeHtml(tx.type || "transaction")}</strong></div>
+      <div class="receipt-row"><span>Status</span><strong>${escapeHtml(tx.status || "completed")}</strong></div>
+      <div class="receipt-row"><span>Amount</span><strong class="${isCredit ? "positive" : ""}">${isCredit ? "+" : "-"}${escapeHtml(formatUsd(tx.amount))}</strong></div>
+      <div class="receipt-row"><span>Date &amp; Time</span><strong>${escapeHtml(formatTxDateTime(tx.created_at) || "-")}</strong></div>
+      <div class="receipt-row"><span>Description</span><strong>${escapeHtml(tx.description || "-")}</strong></div>
+      <div class="receipt-row"><span>Reference ID</span><code>${escapeHtml(tx.id || "-")}</code></div>
+    `;
+  }
+  txReceiptModal.classList.remove("hidden");
+  txReceiptModal.setAttribute("aria-hidden", "false");
+}
+
+closeReceiptModalBtn?.addEventListener("click", closeReceiptModal);
+doneReceiptBtn?.addEventListener("click", closeReceiptModal);
+txReceiptModal?.addEventListener("click", e => { if (e.target === txReceiptModal) closeReceiptModal(); });
+copyReceiptIdBtn?.addEventListener("click", async () => {
+  const id = activeReceiptTx?.id;
+  if (!id) return;
+  try { await navigator.clipboard.writeText(String(id)); }
+  catch {
+    const temp = document.createElement("textarea");
+    temp.value = String(id);
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    document.body.removeChild(temp);
+  }
+  showToast("Reference ID copied!");
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeSidebar();
+    closeReceiptModal();
+  }
+});
 
 /* BUY / SELL TRADE ENGINE */
 const getActiveAssetCode = () => liveSymbol.replace("USDT", "");
@@ -358,19 +434,65 @@ $("#sellAssetBtn")?.addEventListener("click", () => executeTrade("sell"));
 /* WALLET, TX & REFERRALS */
 function renderTransactions(listEl, txs) {
   if (!listEl) return;
-  if (!txs || !txs.length) { listEl.innerHTML = `<div class="activity-row"><small class="subtle">No transactions yet.</small></div>`; return; }
-  listEl.innerHTML = txs.map(tx => {
-    const isCredit = tx.type === "deposit" || tx.type === "reward" || tx.type === "referral_bonus" || tx.type === "trade_sell";
+  if (!txs || !txs.length) {
+    listEl.innerHTML = `<div class="activity-row"><small class="subtle">No transactions yet.</small></div>`;
+    return;
+  }
+  listEl.innerHTML = "";
+  txs.forEach(tx => {
+    const isCredit = tx.type === "deposit" || tx.type === "reward" || tx.type === "referral_bonus" || tx.type === "interest" || tx.type === "trade_sell";
     const label = tx.description || (tx.type === "reward" ? "Signup Bonus" : tx.type || "Transaction");
-    const dateText = tx.created_at ? new Date(tx.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
-    return `<div class="activity-row"><div><strong>${label}${tx.status ? ` · ${tx.status}` : ""}</strong><small class="subtle">${dateText}</small></div><span class="${isCredit ? "positive" : ""}"><b>${isCredit ? "+" : "-"}${formatUsd(tx.amount)}</b></span></div>`;
-  }).join("");
+    const dateText = formatTxDateTime(tx.created_at);
+
+    const row = document.createElement("div");
+    row.className = "activity-row";
+    row.setAttribute("role", "button");
+    row.tabIndex = 0;
+
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = `${label}${tx.status ? ` · ${tx.status}` : ""}`;
+    const meta = document.createElement("small");
+    meta.className = "subtle";
+    meta.textContent = dateText;
+    info.append(title, meta);
+
+    const amtWrap = document.createElement("span");
+    if (isCredit) amtWrap.className = "positive";
+    const amtBold = document.createElement("b");
+    amtBold.textContent = `${isCredit ? "+" : "-"}${formatUsd(tx.amount)}`;
+    amtWrap.appendChild(amtBold);
+
+    row.append(info, amtWrap);
+    row.addEventListener("click", () => openReceiptModal(tx));
+    row.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openReceiptModal(tx);
+      }
+    });
+    listEl.appendChild(row);
+  });
+}
+
+function matchesTxFilter(tx, filterKey) {
+  const key = (filterKey || "all").toLowerCase();
+  if (key === "all") return true;
+  const t = (tx?.type || "").toLowerCase();
+  if (key === "withdrawal" || key === "withdrawals" || key === "withdraw") {
+    return t === "withdrawal" || t === "withdraw";
+  }
+  if (key === "deposit" || key === "deposits") return t === "deposit";
+  if (key === "transfer" || key === "transfers") return t === "transfer";
+  if (key === "interest") return t === "interest";
+  return t.includes(key);
 }
 
 function applyTransactionFilter(filterKey) {
-  activeTxFilter = filterKey || "all";
+  const key = (filterKey || "all").toLowerCase();
+  activeTxFilter = key === "withdrawals" ? "withdrawal" : key;
   $$("[data-tx-filter]").forEach(btn => btn.classList.toggle("active", btn.dataset.txFilter === activeTxFilter));
-  const filtered = activeTxFilter === "all" ? allTransactions : allTransactions.filter(tx => (tx.type || "").toLowerCase().includes(activeTxFilter));
+  const filtered = allTransactions.filter(tx => matchesTxFilter(tx, activeTxFilter));
   renderTransactions($("#walletActivityList"), filtered);
 }
 $$("[data-tx-filter]").forEach(btn => btn.addEventListener("click", () => applyTransactionFilter(btn.dataset.txFilter)));
@@ -408,7 +530,7 @@ async function loadReferralData(userId) {
     const listEl = $("#referralList");
     if (!listEl) return;
     listEl.innerHTML = rows.length
-      ? rows.map(r => `<div class="activity-row"><div><strong>${r.referred_email || r.referred_user_id || "Invited User"}</strong><small class="subtle">Status: ${r.status || "pending"}</small></div><span class="positive"><b>+${formatUsd(r.bonus_amount || 0)}</b></span></div>`).join("")
+      ? rows.map(r => `<div class="activity-row"><div><strong>${escapeHtml(r.referred_email || r.referred_user_id || "Invited User")}</strong><small class="subtle">Status: ${escapeHtml(r.status || "pending")}</small></div><span class="positive"><b>+${escapeHtml(formatUsd(r.bonus_amount || 0))}</b></span></div>`).join("")
       : `<div class="activity-row"><small class="subtle">No referrals recorded yet.</small></div>`;
   } catch {
     if ($("#referralCount")) $("#referralCount").textContent = "0";
@@ -528,6 +650,8 @@ function applyLanguage(lang) {
   $$("[data-i18n]").forEach(el => { if (dict[el.dataset.i18n] !== undefined) el.innerHTML = dict[el.dataset.i18n]; });
   $$("[data-language]").forEach(s => { s.value = lang; });
   localStorage.setItem("velqorLanguage", lang);
+  renderTransactions($("#homeActivityList"), allTransactions.slice(0, 4));
+  applyTransactionFilter(activeTxFilter);
 }
 $$("[data-language]").forEach(s => s.addEventListener("change", () => applyLanguage(s.value)));
 applyLanguage(currentLanguage);
