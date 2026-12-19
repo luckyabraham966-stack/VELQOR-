@@ -575,20 +575,55 @@ closeWithdrawModal?.addEventListener("click", () => closeVqModal(withdrawModal))
 withdrawModal?.addEventListener("click", e => { if (e.target === withdrawModal) closeVqModal(withdrawModal); });
 withdrawGoHomeBtn?.addEventListener("click", () => { closeVqModal(withdrawErrorPopup); showDashboardPage("home"); });
 
-withdrawForm?.addEventListener("submit", e => {
+withdrawForm?.addEventListener("submit", async e => {
   e.preventDefault();
-  const t = getDict(), network = $("#withdrawNetwork")?.value || "USDT-TRC20", address = $("#withdrawAddress")?.value.trim() || "", amount = parseFloat($("#withdrawAmount")?.value), btn = withdrawForm.querySelector("button[type='submit']");
-  if (!address || isNaN(amount) || amount <= 0) { setWithdrawPopupState("error", t.invalidWithdraw); closeVqModal(withdrawModal); return openVqModal(withdrawErrorPopup); }
+  const t = getDict();
+  const network = $("#withdrawNetwork")?.value || "USDT-TRC20";
+  const address = $("#withdrawAddress")?.value.trim() || "";
+  const amount = parseFloat($("#withdrawAmount")?.value);
+  const btn = withdrawForm.querySelector("button[type='submit']");
+
+  if (!address || isNaN(amount) || amount <= 0) {
+    setWithdrawPopupState("error", t.invalidWithdraw);
+    closeVqModal(withdrawModal);
+    return openVqModal(withdrawErrorPopup);
+  }
   if (currentBalance <= 0 || amount > currentBalance) {
     setWithdrawPopupState("error", currentBalance <= 0 ? t.insufficientZero : `${t.insufficientPartial} ${formatUsd(currentBalance)}.`);
-    closeVqModal(withdrawModal); return openVqModal(withdrawErrorPopup);
+    closeVqModal(withdrawModal);
+    return openVqModal(withdrawErrorPopup);
   }
+
   const orig = btn ? btn.textContent : t.confirmWithdraw;
   if (btn) { btn.disabled = true; btn.textContent = t.processingBtn; }
   const showError = Math.random() < 0.15;
-  setTimeout(() => {
+
+  setTimeout(async () => {
     if (btn) { btn.disabled = false; btn.textContent = orig; }
-    closeVqModal(withdrawModal); withdrawForm.reset();
+
+    const shortAddr = address.length > 10 ? `${address.slice(0, 6)}...${address.slice(-4)}` : address;
+    const statusLabel = showError ? "failed" : "processing";
+
+    if (currentUser?.id) {
+      const { error: txErr } = await velqorSupabase.from("transactions").insert({
+        user_id: currentUser.id,
+        type: "withdrawal",
+        amount,
+        status: statusLabel,
+        description: `Withdrawal (${network} · ${shortAddr})`
+      });
+
+      if (!txErr && !showError) {
+        const nextBalance = Number((currentBalance - amount).toFixed(2));
+        await velqorSupabase.from("wallets").update({ balance: nextBalance }).eq("user_id", currentUser.id);
+        currentBalance = nextBalance;
+      }
+
+      await loadUserWalletAndTransactions(currentUser.id);
+    }
+
+    closeVqModal(withdrawModal);
+    withdrawForm.reset();
     setWithdrawPopupState(showError ? "error" : "processing", `${showError ? t.txErrorMsg : t.txProcessingMsg} (${formatUsd(amount)} · ${network})`);
     openVqModal(withdrawErrorPopup);
   }, 1500);
