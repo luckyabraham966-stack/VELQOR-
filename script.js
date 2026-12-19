@@ -2,1385 +2,696 @@
    VELQOR — COMPLETE JAVASCRIPT ENGINE
 ========================================== */
 
-/* ==========================================
-   1. SUPABASE CONNECTION
-========================================== */
-
 const SUPABASE_URL = "https://tgmfbkzgwmmxelsifwls.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ci8WFq8gwBvr0n4XzP-gVA_tJE_XNnU";
 
-const velqorSupabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+const velqorSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const DEPOSIT_ADDRESSES = {
-  USDT_TRC20: {
-    badge: "USDT · TRC20",
-    label: "USDT TRC20",
-    address: "TRLtHjALGTaUS8UPn9cgxFg2mNaGgdLhvZ"
-  },
-  BNB_BEP20: {
-    badge: "BNB · BEP20",
-    label: "BNB BEP20",
-    address: "0x1c0bb3f9169ae256df7ef98124d62a14dbd86473"
-  },
-  USDC_BEP20: {
-    badge: "USDC · BEP20",
-    label: "USDC BEP20",
-    address: "0x1c0bb3f9169ae256df7ef98124d62a14dbd86473"
-  },
-  BTC: {
-    badge: "BTC · Bitcoin",
-    label: "BTC (Bitcoin)",
-    address: "1GiUUMN2ayTsSGVvbt5ztR88xpsbxC6LpH"
-  }
+  USDT_TRC20: { badge: "USDT · TRC20", label: "USDT TRC20", address: "TRLtHjALGTaUS8UPn9cgxFg2mNaGgdLhvZ" },
+  BNB_BEP20: { badge: "BNB · BEP20", label: "BNB BEP20", address: "0x1c0bb3f9169ae256df7ef98124d62a14dbd86473" },
+  USDC_BEP20: { badge: "USDC · BEP20", label: "USDC BEP20", address: "0x1c0bb3f9169ae256df7ef98124d62a14dbd86473" },
+  BTC: { badge: "BTC · Bitcoin", label: "BTC (Bitcoin)", address: "1GiUUMN2ayTsSGVvbt5ztR88xpsbxC6LpH" }
 };
 
-/* ==========================================
-   2. SELECTORS & STATE
-========================================== */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
 
-const $ = selector => document.querySelector(selector);
-const $$ = selector => document.querySelectorAll(selector);
-
-const pages = {
-  welcome: $("#welcomePage"),
-  signup: $("#signupPage"),
-  login: $("#loginPage"),
-  dashboard: $("#dashboardPage")
-};
-
+const pages = { welcome: $("#welcomePage"), signup: $("#signupPage"), login: $("#loginPage"), dashboard: $("#dashboardPage") };
 const views = {
-  home: $("#homeView"),
-  wallet: $("#walletView"),
-  invest: $("#investView"),
-  markets: $("#marketsView"),
-  profile: $("#profileView")
+  home: $("#homeView"), wallet: $("#walletView"), invest: $("#investView"), markets: $("#marketsView"),
+  referrals: $("#referralsView"), transfer: $("#transferView"), profile: $("#profileView")
 };
 
 const investCanvas = $("#investChart");
 const investContext = investCanvas ? investCanvas.getContext("2d") : null;
-
 const marketCanvas = $("#marketChart");
 const marketContext = marketCanvas ? marketCanvas.getContext("2d") : null;
 
 let currentUser = null;
 let currentBalance = 0;
+let currentHoldings = { BTC: 0, BNB: 0, ETH: 0 };
+let allTransactions = [];
+let activeTxFilter = "all";
 let currentLanguage = localStorage.getItem("velqorLanguage") || "en";
 let investSeries = [];
 let marketPrices = [];
 let selectedDepositCoin = "USDT_TRC20";
 
-/* ==========================================
-   3. TRANSLATIONS
-========================================== */
+const urlRef = new URLSearchParams(window.location.search).get("ref");
+if (urlRef) localStorage.setItem("velqorRef", urlRef.trim());
+if ($("#referralCodeInput")) $("#referralCodeInput").value = localStorage.getItem("velqorRef") || "";
 
 const translations = {
   en: {
-    eyebrow: "YOUR FINANCIAL FUTURE STARTS HERE",
-    heroTitle: 'Finance Without <span>Boundaries.</span>',
+    eyebrow: "YOUR FINANCIAL FUTURE STARTS HERE", heroTitle: 'Finance Without <span>Boundaries.</span>',
     heroCopy: "Welcome to VELQOR. Experience a smarter, simpler way to manage and track your financial world.",
-    createAccount: "Create Account",
-    login: "Login",
-    signupCopy: "Create your VELQOR account to get started.",
-    fullName: "Full name",
-    username: "Username",
-    alreadyHave: "Already have an account?",
-    noAccount: "Don't have an account?",
-    loginCopy: "Enter your email and password.",
-    back: "← Back",
-    overview: "ACCOUNT OVERVIEW",
-    hello: "Hello",
-    welcomeBack: "Welcome back to your dashboard.",
-    totalBalance: "Total balance",
-    deposit: "＋ Deposit",
-    withdraw: "↗ Withdraw",
-    quickAccess: "Quick Access",
-    wallet: "Wallet",
-    walletDesc: "View activity",
-    investments: "Investments",
-    investDesc: "Track & analyze",
-    markets: "Markets",
-    marketsDesc: "Market overview",
-    profile: "Profile",
-    profileDesc: "Your details",
-    investmentOverview: "Investment overview",
-    portfolioValue: "Portfolio value",
-    monthlyChange: "Monthly change",
-    activePlans: "Active plans",
-    recentActivity: "Recent activity",
-    viewAll: "View all",
-    depositTx: "Deposit",
-    transferTx: "Transfer",
-    rewardTx: "Yield reward",
-    yourWallet: "YOUR WALLET",
-    availableBalance: "Available balance",
-    transactionHistory: "Transaction history",
-    explore: "PORTFOLIO ANALYTICS",
-    marketSnapshot: "MARKET SNAPSHOT",
-    account: "ACCOUNT",
-    logout: "Log out",
-    home: "Home",
-    depositTitle: "Deposit Address",
+    createAccount: "Create Account", login: "Login", signupCopy: "Create your VELQOR account to get started.",
+    fullName: "Full name", username: "Username", alreadyHave: "Already have an account?",
+    noAccount: "Don't have an account?", loginCopy: "Enter your email and password.", back: "← Back",
+    overview: "ACCOUNT OVERVIEW", hello: "Hello", welcomeBack: "Welcome back to your dashboard.",
+    totalBalance: "Total balance", deposit: "＋ Deposit", withdraw: "↗ Withdraw", quickAccess: "Quick Access",
+    wallet: "Wallet", walletDesc: "View activity", investments: "Investments", investDesc: "Track & analyze",
+    markets: "Markets", marketsDesc: "Market overview", profile: "Profile", profileDesc: "Your details",
+    investmentOverview: "Investment overview", portfolioValue: "Portfolio value", monthlyChange: "Monthly change",
+    activePlans: "Active plans", recentActivity: "Recent activity", viewAll: "View all",
+    yourWallet: "YOUR WALLET", availableBalance: "Available balance", transactionHistory: "Transaction history",
+    explore: "PORTFOLIO ANALYTICS", marketSnapshot: "MARKET SNAPSHOT", account: "ACCOUNT", logout: "Log out",
+    home: "Home", depositTitle: "Deposit Address",
     depositArrivalNote: "Funds usually arrive within 5–10 minutes after network confirmation.",
-    copyAddress: "Copy Address",
-    copiedAddress: "Copied!",
-    withdrawTitle: "Withdraw Funds",
-    networkLabel: "Network",
-    addressLabel: "Wallet Address",
-    amountLabel: "Amount (USD)",
-    pinLabel: "4-Digit Withdrawal PIN",
-    confirmWithdraw: "Confirm Withdrawal",
-    processingBtn: "Processing...",
-    withdrawFailedTitle: "Withdrawal Failed",
-    withdrawProcessingTitle: "Withdrawal Processing",
+    copyAddress: "Copy Address", copiedAddress: "Copied!", withdrawTitle: "Withdraw Funds",
+    networkLabel: "Network", addressLabel: "Wallet Address", amountLabel: "Amount (USD)",
+    confirmWithdraw: "Confirm Withdrawal", processingBtn: "Processing...",
+    withdrawFailedTitle: "Withdrawal Failed", withdrawProcessingTitle: "Withdrawal Processing",
     txProcessingMsg: "Your withdrawal is currently processing. Please allow some time for network confirmation.",
-    txErrorMsg: "Withdrawal could not be processed. Please contact support or try again later.",
+    txErrorMsg: "Withdrawal could not be processed. Please try again later.",
     insufficientZero: "Insufficient funds. Your available balance is $0.00. Please deposit funds to withdraw.",
-    insufficientPartial: "Insufficient funds. Your available balance is",
-    invalidWithdraw: "Please enter a valid wallet address and withdrawal amount.",
-    invalidPin: "Please enter a valid 4-digit withdrawal PIN.",
-    goToHome: "Go to Home",
-    closeBtn: "Close"
+    insufficientPartial: "Insufficient funds. Your available balance is", invalidWithdraw: "Please enter a valid wallet address and withdrawal amount.",
+    goToHome: "Go to Home", closeBtn: "Close", menuDashboard: "Dashboard", menuInvest: "Invest",
+    menuDeposit: "Deposit", menuWithdraw: "Withdraw", menuTransfer: "Transfer Money",
+    menuTransferHistory: "Transfer History", menuInterestLog: "Interest Log", menuTransactions: "Transactions",
+    menuReferrals: "Referral Log"
   },
-
-  fr: {
-    eyebrow: "VOTRE AVENIR FINANCIER COMMENCE ICI",
-    heroTitle: 'La finance sans <span>frontières.</span>',
-    heroCopy: "Bienvenue chez VELQOR. Découvrez une manière plus simple de gérer vos finances.",
-    createAccount: "Créer un compte",
-    login: "Connexion",
-    signupCopy: "Créez votre compte VELQOR pour commencer.",
-    fullName: "Nom complet",
-    username: "Nom d'utilisateur",
-    alreadyHave: "Vous avez déjà un compte ?",
-    noAccount: "Pas encore de compte ?",
-    loginCopy: "Entrez votre adresse e-mail et votre mot de passe.",
-    back: "← Retour",
-    overview: "APERÇU DU COMPTE",
-    hello: "Bonjour",
-    welcomeBack: "Bienvenue sur votre tableau de bord.",
-    totalBalance: "Solde total",
-    deposit: "＋ Dépôt",
-    withdraw: "↗ Retrait",
-    quickAccess: "Accès rapide",
-    wallet: "Portefeuille",
-    walletDesc: "Voir les activités",
-    investments: "Investissements",
-    investDesc: "Suivre et analyser",
-    markets: "Marchés",
-    marketsDesc: "Aperçu du marché",
-    profile: "Profil",
-    profileDesc: "Vos informations",
-    investmentOverview: "Aperçu des investissements",
-    portfolioValue: "Valeur du portefeuille",
-    monthlyChange: "Variation mensuelle",
-    activePlans: "Plans actifs",
-    recentActivity: "Activité récente",
-    viewAll: "Tout voir",
-    depositTx: "Dépôt",
-    transferTx: "Transfert",
-    rewardTx: "Rendement",
-    yourWallet: "VOTRE PORTEFEUILLE",
-    availableBalance: "Solde disponible",
-    transactionHistory: "Historique des transactions",
-    explore: "ANALYSE DU PORTEFEUILLE",
-    marketSnapshot: "APERÇU DU MARCHÉ",
-    account: "COMPTE",
-    logout: "Déconnexion",
-    home: "Accueil",
-    depositTitle: "Adresse de dépôt",
-    depositArrivalNote: "Les fonds arrivent généralement dans 5 à 10 minutes après confirmation du réseau.",
-    copyAddress: "Copier l'adresse",
-    copiedAddress: "Copié !",
-    withdrawTitle: "Retirer des fonds",
-    networkLabel: "Réseau",
-    addressLabel: "Adresse du portefeuille",
-    amountLabel: "Montant (USD)",
-    pinLabel: "Code PIN de retrait (4 chiffres)",
-    confirmWithdraw: "Confirmer le retrait",
-    processingBtn: "Traitement...",
-    withdrawFailedTitle: "Échec du retrait",
-    withdrawProcessingTitle: "Retrait en cours",
-    txProcessingMsg: "Votre retrait est en cours de traitement. Veuillez patienter pour la confirmation du réseau.",
-    txErrorMsg: "Le retrait n'a pas pu être traité. Veuillez contacter le support ou réessayer plus tard.",
-    insufficientZero: "Fonds insuffisants. Votre solde disponible est de 0,00 $. Veuillez déposer des fonds.",
-    insufficientPartial: "Fonds insuffisants. Votre solde disponible est de",
-    invalidWithdraw: "Veuillez saisir une adresse de portefeuille et un montant valides.",
-    invalidPin: "Veuillez saisir un code PIN de retrait à 4 chiffres.",
-    goToHome: "Aller à l'accueil",
-    closeBtn: "Fermer"
-  },
-
-  es: {
-    eyebrow: "TU FUTURO FINANCIERO COMIENZA AQUÍ",
-    heroTitle: 'Finanzas sin <span>fronteras.</span>',
-    heroCopy: "Bienvenido a VELQOR. Gestiona y sigue tu mundo financiero de forma más simple.",
-    createAccount: "Crear cuenta",
-    login: "Iniciar sesión",
-    signupCopy: "Crea tu cuenta de VELQOR para comenzar.",
-    fullName: "Nombre completo",
-    username: "Nombre de usuario",
-    alreadyHave: "¿Ya tienes una cuenta?",
-    noAccount: "¿No tienes una cuenta?",
-    loginCopy: "Introduce tu correo electrónico y contraseña.",
-    back: "← Volver",
-    overview: "RESUMEN DE CUENTA",
-    hello: "Hola",
-    welcomeBack: "Bienvenido a tu panel.",
-    totalBalance: "Saldo total",
-    deposit: "＋ Depositar",
-    withdraw: "↗ Retirar",
-    quickAccess: "Acceso rápido",
-    wallet: "Billetera",
-    walletDesc: "Ver actividad",
-    investments: "Inversiones",
-    investDesc: "Seguir y analizar",
-    markets: "Mercados",
-    marketsDesc: "Resumen del mercado",
-    profile: "Perfil",
-    profileDesc: "Tus datos",
-    investmentOverview: "Resumen de inversiones",
-    portfolioValue: "Valor de cartera",
-    monthlyChange: "Cambio mensual",
-    activePlans: "Planes activos",
-    recentActivity: "Actividad reciente",
-    viewAll: "Ver todo",
-    depositTx: "Depósito",
-    transferTx: "Transferencia",
-    rewardTx: "Rendimiento",
-    yourWallet: "TU BILLETERA",
-    availableBalance: "Saldo disponible",
-    transactionHistory: "Historial de transacciones",
-    explore: "ANÁLISIS DE CARTERA",
-    marketSnapshot: "RESUMEN DEL MERCADO",
-    account: "CUENTA",
-    logout: "Cerrar sesión",
-    home: "Inicio",
-    depositTitle: "Dirección de depósito",
-    depositArrivalNote: "Los fondos suelen llegar en 5 a 10 minutos tras la confirmación de la red.",
-    copyAddress: "Copiar dirección",
-    copiedAddress: "¡Copiado!",
-    withdrawTitle: "Retirar fondos",
-    networkLabel: "Red",
-    addressLabel: "Dirección de billetera",
-    amountLabel: "Monto (USD)",
-    pinLabel: "PIN de retiro de 4 dígitos",
-    confirmWithdraw: "Confirmar retiro",
-    processingBtn: "Procesando...",
-    withdrawFailedTitle: "Error en el retiro",
-    withdrawProcessingTitle: "Retiro en proceso",
-    txProcessingMsg: "Tu retiro se está procesando. Espera un momento para la confirmación de la red.",
-    txErrorMsg: "No se pudo procesar el retiro. Contacta con soporte o inténtalo más tarde.",
-    insufficientZero: "Fondos insuficientes. Tu saldo disponible es $0.00. Deposita fondos para retirar.",
-    insufficientPartial: "Fondos insuficientes. Tu saldo disponible es",
-    invalidWithdraw: "Introduce una dirección de billetera y un monto válidos.",
-    invalidPin: "Introduce un PIN de retiro válido de 4 dígitos.",
-    goToHome: "Ir al inicio",
-    closeBtn: "Cerrar"
-  },
-
-  pt: {
-    eyebrow: "SEU FUTURO FINANCEIRO COMEÇA AQUI",
-    heroTitle: 'Finanças sem <span>fronteiras.</span>',
-    heroCopy: "Bem-vindo à VELQOR. Gerencie e acompanhe seu mundo financeiro com simplicidade.",
-    createAccount: "Criar conta",
-    login: "Entrar",
-    signupCopy: "Crie sua conta VELQOR para começar.",
-    fullName: "Nome completo",
-    username: "Nome de usuário",
-    alreadyHave: "Já tem uma conta?",
-    noAccount: "Não tem uma conta?",
-    loginCopy: "Digite seu e-mail e senha.",
-    back: "← Voltar",
-    overview: "VISÃO GERAL DA CONTA",
-    hello: "Olá",
-    welcomeBack: "Bem-vindo ao seu painel.",
-    totalBalance: "Saldo total",
-    deposit: "＋ Depositar",
-    withdraw: "↗ Retirar",
-    quickAccess: "Acesso rápido",
-    wallet: "Carteira",
-    walletDesc: "Ver atividades",
-    investments: "Investimentos",
-    investDesc: "Acompanhar e analisar",
-    markets: "Mercados",
-    marketsDesc: "Visão geral do mercado",
-    profile: "Perfil",
-    profileDesc: "Seus dados",
-    investmentOverview: "Visão geral dos investimentos",
-    portfolioValue: "Valor da carteira",
-    monthlyChange: "Variação mensal",
-    activePlans: "Planos ativos",
-    recentActivity: "Atividade recente",
-    viewAll: "Ver tudo",
-    depositTx: "Depósito",
-    transferTx: "Transferência",
-    rewardTx: "Rendimento",
-    yourWallet: "SUA CARTEIRA",
-    availableBalance: "Saldo disponível",
-    transactionHistory: "Histórico de transações",
-    explore: "ANÁLISE DE PORTFÓLIO",
-    marketSnapshot: "RESUMO DO MERCADO",
-    account: "CONTA",
-    logout: "Sair",
-    home: "Início",
-    depositTitle: "Endereço de depósito",
-    depositArrivalNote: "Os fundos geralmente chegam em 5 a 10 minutos após a confirmação da rede.",
-    copyAddress: "Copiar endereço",
-    copiedAddress: "Copiado!",
-    withdrawTitle: "Sacar fundos",
-    networkLabel: "Rede",
-    addressLabel: "Endereço da carteira",
-    amountLabel: "Valor (USD)",
-    pinLabel: "PIN de saque de 4 dígitos",
-    confirmWithdraw: "Confirmar saque",
-    processingBtn: "Processando...",
-    withdrawFailedTitle: "Falha no saque",
-    withdrawProcessingTitle: "Saque em processamento",
-    txProcessingMsg: "Seu saque está sendo processado. Aguarde a confirmação da rede.",
-    txErrorMsg: "Não foi possível processar o saque. Entre em contato com o suporte ou tente novamente.",
-    insufficientZero: "Fundos insuficientes. Seu saldo disponível é $0.00. Deposite fundos para sacar.",
-    insufficientPartial: "Fundos insuficientes. Seu saldo disponível é",
-    invalidWithdraw: "Insira um endereço de carteira e um valor válidos.",
-    invalidPin: "Insira um PIN de saque válido de 4 dígitos.",
-    goToHome: "Ir para o início",
-    closeBtn: "Fechar"
-  },
-
   ar: {
-    eyebrow: "مستقبلك المالي يبدأ هنا",
-    heroTitle: 'التمويل بلا <span>حدود.</span>',
+    eyebrow: "مستقبلك المالي يبدأ هنا", heroTitle: 'التمويل بلا <span>حدود.</span>',
     heroCopy: "مرحباً بك في VELQOR. أدر وتابع عالمك المالي بطريقة أسهل.",
-    createAccount: "إنشاء حساب",
-    login: "تسجيل الدخول",
-    signupCopy: "أنشئ حسابك في VELQOR للبدء.",
-    fullName: "الاسم الكامل",
-    username: "اسم المستخدم",
-    alreadyHave: "لديك حساب بالفعل؟",
-    noAccount: "ليس لديك حساب؟",
-    loginCopy: "أدخل بريدك الإلكتروني وكلمة المرور.",
-    back: "← رجوع",
-    overview: "نظرة عامة على الحساب",
-    hello: "مرحباً",
-    welcomeBack: "مرحباً بك في لوحة التحكم.",
-    totalBalance: "الرصيد الإجمالي",
-    deposit: "＋ إيداع",
-    withdraw: "↗ سحب",
-    quickAccess: "الوصول السريع",
-    wallet: "المحفظة",
-    walletDesc: "عرض النشاط",
-    investments: "الاستثمارات",
-    investDesc: "متابعة وتحليل",
-    markets: "الأسواق",
-    marketsDesc: "نظرة عامة على السوق",
-    profile: "الملف الشخصي",
-    profileDesc: "بياناتك",
-    investmentOverview: "نظرة عامة على الاستثمارات",
-    portfolioValue: "قيمة المحفظة",
-    monthlyChange: "التغيير الشهري",
-    activePlans: "الخطط النشطة",
-    recentActivity: "النشاط الأخير",
-    viewAll: "عرض الكل",
-    depositTx: "إيداع",
-    transferTx: "تحويل",
-    rewardTx: "عائد",
-    yourWallet: "محفظتك",
-    availableBalance: "الرصيد المتاح",
-    transactionHistory: "سجل المعاملات",
-    explore: "تحليلات المحفظة",
-    marketSnapshot: "ملخص السوق",
-    account: "الحساب",
-    logout: "تسجيل الخروج",
-    home: "الرئيسية",
-    depositTitle: "عنوان الإيداع",
+    createAccount: "إنشاء حساب", login: "تسجيل الدخول", signupCopy: "أنشئ حسابك في VELQOR للبدء.",
+    fullName: "الاسم الكامل", username: "اسم المستخدم", alreadyHave: "لديك حساب بالفعل؟",
+    noAccount: "ليس لديك حساب؟", loginCopy: "أدخل بريدك الإلكتروني وكلمة المرور.", back: "← رجوع",
+    overview: "نظرة عامة على الحساب", hello: "مرحباً", welcomeBack: "مرحباً بك في لوحة التحكم.",
+    totalBalance: "الرصيد الإجمالي", deposit: "＋ إيداع", withdraw: "↗ سحب", quickAccess: "الوصول السريع",
+    wallet: "المحفظة", walletDesc: "عرض النشاط", investments: "الاستثمارات", investDesc: "متابعة وتحليل",
+    markets: "الأسواق", marketsDesc: "نظرة عامة على السوق", profile: "الملف الشخصي", profileDesc: "بياناتك",
+    investmentOverview: "نظرة عامة على الاستثمارات", portfolioValue: "قيمة المحفظة", monthlyChange: "التغيير الشهري",
+    activePlans: "الخطط النشطة", recentActivity: "النشاط الأخير", viewAll: "عرض الكل",
+    yourWallet: "محفظتك", availableBalance: "الرصيد المتاح", transactionHistory: "سجل المعاملات",
+    explore: "تحليلات المحفظة", marketSnapshot: "ملخص السوق", account: "الحساب", logout: "تسجيل الخروج",
+    home: "الرئيسية", depositTitle: "عنوان الإيداع",
     depositArrivalNote: "تصل الأموال عادةً خلال 5 إلى 10 دقائق بعد تأكيد الشبكة.",
-    copyAddress: "نسخ العنوان",
-    copiedAddress: "تم النسخ!",
-    withdrawTitle: "سحب الأموال",
-    networkLabel: "الشبكة",
-    addressLabel: "عنوان المحفظة",
-    amountLabel: "المبلغ (USD)",
-    pinLabel: "رمز PIN للسحب (4 أرقام)",
-    confirmWithdraw: "تأكيد السحب",
-    processingBtn: "جاري المعالجة...",
-    withdrawFailedTitle: "فشل السحب",
-    withdrawProcessingTitle: "السحب قيد المعالجة",
+    copyAddress: "نسخ العنوان", copiedAddress: "تم النسخ!", withdrawTitle: "سحب الأموال",
+    networkLabel: "الشبكة", addressLabel: "عنوان المحفظة", amountLabel: "المبلغ (USD)",
+    confirmWithdraw: "تأكيد السحب", processingBtn: "جاري المعالجة...",
+    withdrawFailedTitle: "فشل السحب", withdrawProcessingTitle: "السحب قيد المعالجة",
     txProcessingMsg: "جاري معالجة السحب الخاص بك. يرجى الانتظار لتأكيد الشبكة.",
-    txErrorMsg: "تعذر معالجة السحب. يرجى التواصل مع الدعم أو المحاولة لاحقاً.",
+    txErrorMsg: "تعذر معالجة السحب. يرجى المحاولة لاحقاً.",
     insufficientZero: "رصيد غير كافٍ. رصيدك المتاح هو 0.00 دولار. يرجى إيداع أموال للسحب.",
-    insufficientPartial: "رصيد غير كافٍ. رصيدك المتاح هو",
-    invalidWithdraw: "يرجى إدخال عنوان محفظة ومبلغ صحيحين.",
-    invalidPin: "يرجى إدخال رمز PIN صحيح مكوّن من 4 أرقام.",
-    goToHome: "العودة للرئيسية",
-    closeBtn: "إغلاق"
+    insufficientPartial: "رصيد غير كافٍ. رصيدك المتاح هو", invalidWithdraw: "يرجى إدخال عنوان محفظة ومبلغ صحيحين.",
+    goToHome: "العودة للرئيسية", closeBtn: "إغلاق", menuDashboard: "لوحة التحكم", menuInvest: "استثمار",
+    menuDeposit: "إيداع", menuWithdraw: "سحب", menuTransfer: "تحويل الأموال",
+    menuTransferHistory: "سجل التحويلات", menuInterestLog: "سجل العوائد", menuTransactions: "سجل المعاملات",
+    menuReferrals: "سجل الإحالات"
   }
 };
 
-/* ==========================================
-   4. SHARED LINE CHART RENDERER
-========================================== */
+const getDict = () => translations[currentLanguage] || translations.en;
+const formatUsd = a => "$" + (Number(a) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function renderLineChart(canvas, context, series) {
   if (!canvas || !context || !series || series.length < 2) return;
-
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
+  const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return;
-
-  const pixelRatio = window.devicePixelRatio || 1;
-  canvas.width = width * pixelRatio;
-  canvas.height = height * pixelRatio;
-
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = width * dpr; canvas.height = height * dpr;
+  context.setTransform(dpr, 0, 0, dpr, 0, 0);
   context.clearRect(0, 0, width, height);
 
   const styles = getComputedStyle(document.body);
   const accent = styles.getPropertyValue("--green").trim() || "#20d69b";
   const muted = styles.getPropertyValue("--muted").trim() || "#91a1b5";
+  const pad = 12, minVal = Math.min(...series), maxVal = Math.max(...series), diff = maxVal - minVal || 1;
 
-  const padding = 12;
-  const minVal = Math.min(...series);
-  const maxVal = Math.max(...series);
-  const diff = maxVal - minVal || 1;
-
-  context.strokeStyle = muted;
-  context.globalAlpha = 0.15;
-  context.lineWidth = 1;
-
+  context.strokeStyle = muted; context.globalAlpha = 0.15; context.lineWidth = 1;
   for (let i = 1; i <= 4; i++) {
     const y = (height / 5) * i;
-    context.beginPath();
-    context.moveTo(0, y);
-    context.lineTo(width, y);
-    context.stroke();
+    context.beginPath(); context.moveTo(0, y); context.lineTo(width, y); context.stroke();
   }
-
   context.globalAlpha = 1;
 
-  const gradient = context.createLinearGradient(0, 0, 0, height);
-  gradient.addColorStop(0, "rgba(32, 214, 155, 0.25)");
-  gradient.addColorStop(1, "rgba(32, 214, 155, 0)");
+  const grad = context.createLinearGradient(0, 0, 0, height);
+  grad.addColorStop(0, "rgba(32, 214, 155, 0.25)"); grad.addColorStop(1, "rgba(32, 214, 155, 0)");
 
   context.beginPath();
-  series.forEach((value, index) => {
-    const x = padding + (index / (series.length - 1)) * (width - padding * 2);
-    const y = height - padding - ((value - minVal) / diff) * (height - padding * 2);
+  series.forEach((v, i) => {
+    const x = pad + (i / (series.length - 1)) * (width - pad * 2);
+    const y = height - pad - ((v - minVal) / diff) * (height - pad * 2);
+    if (i === 0) context.moveTo(x, y); else context.lineTo(x, y);
+  });
+  context.strokeStyle = accent; context.lineWidth = 2.5; context.stroke();
+  context.lineTo(width - pad, height - pad); context.lineTo(pad, height - pad); context.closePath();
+  context.fillStyle = grad; context.fill();
+}
 
-    if (index === 0) context.moveTo(x, y);
-    else context.lineTo(x, y);
+const drawInvestChart = () => renderLineChart(investCanvas, investContext, investSeries);
+const drawMarketChart = () => renderLineChart(marketCanvas, marketContext, marketPrices);
+
+/* TRADINGVIEW LIGHTWEIGHT CHARTS (LIVE) */
+let tvChart = null, tvCandleSeries = null, liveSymbol = "BTCUSDT", liveInterval = "15m", liveTickTimer = null, liveResizeObserver = null, liveResizeBound = false;
+
+function destroyLiveChart() {
+  clearInterval(liveTickTimer); liveTickTimer = null;
+  if (liveResizeObserver) { liveResizeObserver.disconnect(); liveResizeObserver = null; }
+  if (tvChart && typeof tvChart.remove === "function") tvChart.remove();
+  tvChart = null; tvCandleSeries = null;
+}
+
+function sanitizeBars(bars) {
+  const clean = []; let lastTime = 0;
+  for (const b of bars || []) {
+    const time = Number(b.time), open = Number(b.open), high = Number(b.high), low = Number(b.low), close = Number(b.close);
+    if (!Number.isFinite(time) || !Number.isFinite(open) || !Number.isFinite(high) || !Number.isFinite(low) || !Number.isFinite(close) || open <= 0 || close <= 0) continue;
+    if (time <= lastTime) continue; lastTime = time;
+    clean.push({ time, open, high: Math.max(high, open, close), low: Math.min(low, open, close), close });
+  }
+  return clean;
+}
+
+function buildFallbackBars(symbol) {
+  const baseMap = { BTCUSDT: 87500, BNBUSDT: 680, ETHUSDT: 3150 };
+  let price = baseMap[symbol] || 87500;
+  const now = Math.floor(Date.now() / 1000), bars = [];
+  for (let i = 60; i >= 0; i--) {
+    const open = price, close = Math.max(0.01, open * (1 + (Math.random() - 0.49) * 0.008));
+    bars.push({ time: now - i * 900, open, high: Math.max(open, close) * (1 + Math.random() * 0.004), low: Math.min(open, close) * (1 - Math.random() * 0.004), close });
+    price = close;
+  }
+  return bars;
+}
+
+function initLiveChart() {
+  const container = $("#liveTradingChart");
+  if (!container || !window.LightweightCharts) return;
+  destroyLiveChart();
+
+  const width = container.getBoundingClientRect().width || container.clientWidth || 320;
+  const height = container.getBoundingClientRect().height || container.clientHeight || 290;
+
+  tvChart = LightweightCharts.createChart(container, {
+    width, height,
+    layout: { background: { color: "#0d1524" }, textColor: "#91a1b5" },
+    grid: { vertLines: { color: "rgba(255,255,255,0.05)" }, horzLines: { color: "rgba(255,255,255,0.05)" } },
+    rightPriceScale: { borderColor: "rgba(255,255,255,0.12)", autoScale: true },
+    timeScale: { borderColor: "rgba(255,255,255,0.12)", timeVisible: true }
   });
 
-  context.strokeStyle = accent;
-  context.lineWidth = 2.5;
-  context.lineJoin = "round";
-  context.lineCap = "round";
-  context.stroke();
+  const opts = { upColor: "#20d69b", downColor: "#e85b69", borderVisible: false, wickUpColor: "#20d69b", wickDownColor: "#e85b69" };
+  tvCandleSeries = (typeof tvChart.addSeries === "function" && LightweightCharts.CandlestickSeries)
+    ? tvChart.addSeries(LightweightCharts.CandlestickSeries, opts)
+    : tvChart.addCandlestickSeries(opts);
 
-  context.lineTo(width - padding, height - padding);
-  context.lineTo(padding, height - padding);
-  context.closePath();
-  context.fillStyle = gradient;
-  context.fill();
-
-  const lastX = width - padding;
-  const lastY =
-    height -
-    padding -
-    ((series[series.length - 1] - minVal) / diff) * (height - padding * 2);
-
-  context.beginPath();
-  context.arc(lastX, lastY, 4, 0, Math.PI * 2);
-  context.fillStyle = accent;
-  context.fill();
+  if (window.ResizeObserver) {
+    liveResizeObserver = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        const w = Math.floor(entry.contentRect.width), h = Math.floor(entry.contentRect.height);
+        if (tvChart && w > 0 && h > 0) tvChart.applyOptions({ width: w, height: h });
+      }
+    });
+    liveResizeObserver.observe(container);
+  }
+  if (!liveResizeBound) {
+    liveResizeBound = true;
+    window.addEventListener("resize", () => {
+      const el = $("#liveTradingChart");
+      if (tvChart && el && el.clientWidth > 0) tvChart.applyOptions({ width: el.clientWidth });
+    });
+  }
+  loadLiveMarketBars();
 }
 
-function drawInvestChart() {
-  renderLineChart(investCanvas, investContext, investSeries);
+async function loadLiveMarketBars() {
+  if (!tvCandleSeries) return;
+  let bars = [];
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${liveSymbol}&interval=${liveInterval}&limit=70`, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error("Feed status " + res.status);
+    const rows = await res.json();
+    bars = sanitizeBars(rows.map(r => ({ time: Math.floor(Number(r[0]) / 1000), open: Number(r[1]), high: Number(r[2]), low: Number(r[3]), close: Number(r[4]) })));
+  } catch { bars = sanitizeBars(buildFallbackBars(liveSymbol)); }
+
+  if (!bars.length) bars = sanitizeBars(buildFallbackBars(liveSymbol));
+  tvCandleSeries.setData(bars);
+  tvChart?.timeScale?.().fitContent();
+  updateLivePriceBanner(bars);
+  startLiveTick(bars);
 }
 
-function drawMarketChart() {
-  renderLineChart(marketCanvas, marketContext, marketPrices);
-}
-
-/* ==========================================
-   5. PAGE NAVIGATION
-========================================== */
-
-function showScreen(name) {
-  Object.values(pages).forEach(page => {
-    if (page) page.classList.add("hidden");
-  });
-
-  if (pages[name]) {
-    pages[name].classList.remove("hidden");
+function updateLivePriceBanner(bars) {
+  if (!bars || !bars.length) return;
+  const first = bars[0], last = bars[bars.length - 1], pct = ((last.close - first.open) / first.open) * 100;
+  const pairMap = { BTCUSDT: "BTC / USD", BNBUSDT: "BNB / USD", ETHUSDT: "ETH / USD" };
+  if ($("#investLivePair")) $("#investLivePair").textContent = pairMap[liveSymbol] || liveSymbol;
+  if ($("#investLivePrice")) $("#investLivePrice").textContent = formatUsd(last.close);
+  const deltaEl = $("#investLiveDelta");
+  if (deltaEl) {
+    deltaEl.textContent = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
+    deltaEl.classList.toggle("positive", pct >= 0); deltaEl.classList.toggle("negative", pct < 0);
   }
 }
+
+function startLiveTick(bars) {
+  clearInterval(liveTickTimer);
+  let working = sanitizeBars(bars);
+  liveTickTimer = setInterval(() => {
+    if (!tvCandleSeries || !working.length || views.invest?.classList.contains("hidden")) return;
+    const last = { ...working[working.length - 1] };
+    const nextClose = Math.max(0.01, last.close * (1 + (Math.random() - 0.49) * 0.0018));
+    last.close = nextClose; last.high = Math.max(last.high, nextClose); last.low = Math.min(last.low, nextClose);
+    working[working.length - 1] = last;
+    try { tvCandleSeries.update(last); updateLivePriceBanner(working); } catch { initLiveChart(); }
+  }, 2000);
+}
+
+$$(".live-symbol-btn").forEach(btn => btn.addEventListener("click", () => {
+  liveSymbol = btn.dataset.symbol;
+  $$(".live-symbol-btn").forEach(b => b.classList.toggle("active", b === btn));
+  syncTradePanel();
+  loadLiveMarketBars();
+}));
+$$(".live-interval-btn").forEach(btn => btn.addEventListener("click", () => {
+  liveInterval = btn.dataset.interval;
+  $$(".live-interval-btn").forEach(b => b.classList.toggle("active", b === btn));
+  loadLiveMarketBars();
+}));
+
+/* SIDEBAR & NAVIGATION */
+const sidebarDrawer = $("#sidebarDrawer"), sidebarBackdrop = $("#sidebarBackdrop"), openSidebarBtn = $("#openSidebarBtn");
+const openSidebar = () => { sidebarDrawer?.classList.add("open"); sidebarDrawer?.setAttribute("aria-hidden", "false"); sidebarBackdrop?.classList.remove("hidden"); openSidebarBtn?.setAttribute("aria-expanded", "true"); };
+const closeSidebar = () => { sidebarDrawer?.classList.remove("open"); sidebarDrawer?.setAttribute("aria-hidden", "true"); sidebarBackdrop?.classList.add("hidden"); openSidebarBtn?.setAttribute("aria-expanded", "false"); };
+openSidebarBtn?.addEventListener("click", openSidebar); $("#closeSidebarBtn")?.addEventListener("click", closeSidebar); sidebarBackdrop?.addEventListener("click", closeSidebar);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSidebar(); });
+
+$$(".sidebar-toggle").forEach(btn => btn.addEventListener("click", () => {
+  const target = document.getElementById(btn.dataset.collapse);
+  if (!target) return;
+  const isOpen = !target.classList.contains("hidden");
+  target.classList.toggle("hidden", isOpen); btn.setAttribute("aria-expanded", String(!isOpen));
+}));
+
+const showScreen = name => { Object.values(pages).forEach(p => p && p.classList.add("hidden")); if (pages[name]) pages[name].classList.remove("hidden"); };
 
 function showDashboardPage(name) {
-  Object.values(views).forEach(view => {
-    if (view) view.classList.add("hidden");
-  });
-
-  if (views[name]) {
-    views[name].classList.remove("hidden");
-  }
-
-  $$(".nav-item").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === name);
-  });
-
-  if (name === "markets") {
-    requestAnimationFrame(drawMarketChart);
-  }
-
-  if (name === "invest") {
-    requestAnimationFrame(drawInvestChart);
-  }
+  Object.values(views).forEach(v => v && v.classList.add("hidden"));
+  if (views[name]) views[name].classList.remove("hidden");
+  $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.page === name));
+  $$(".sidebar-link[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === name));
+  if (name === "markets") requestAnimationFrame(drawMarketChart);
+  if (name === "invest") requestAnimationFrame(() => { drawInvestChart(); initLiveChart(); syncTradePanel(); });
+  if (name === "referrals" && currentUser) loadReferralData(currentUser.id);
 }
-
-/* ==========================================
-   6. TOAST MESSAGES
-========================================== */
 
 let toastTimer;
+function showToast(msg) {
+  const toast = $("#toast"); if (!toast) return;
+  toast.textContent = msg; toast.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+}
 
-function showToast(message) {
-  const toast = $("#toast");
+/* BUY / SELL TRADE ENGINE */
+const getActiveAssetCode = () => liveSymbol.replace("USDT", "");
+function syncTradePanel() {
+  const asset = getActiveAssetCode();
+  if ($("#tradeAvailableBalance")) $("#tradeAvailableBalance").textContent = formatUsd(currentBalance);
+  if ($("#tradeAssetLabel")) $("#tradeAssetLabel").textContent = asset;
+  if ($("#tradeHeldAmount")) $("#tradeHeldAmount").textContent = formatUsd(currentHoldings[asset] || 0);
+}
 
-  if (!toast) {
-    console.log(message);
-    return;
+async function executeTrade(side) {
+  const msgEl = $("#tradeStatusMsg"), amount = parseFloat($("#tradeAmountInput")?.value), asset = getActiveAssetCode();
+  if (!currentUser) { if (msgEl) msgEl.textContent = "Please log in first."; return; }
+  if (!amount || amount <= 0) { if (msgEl) msgEl.textContent = "Enter a valid USD amount."; return; }
+
+  const held = Number(currentHoldings[asset] || 0);
+  let nextBalance = currentBalance;
+  const nextHoldings = { ...currentHoldings };
+
+  if (side === "buy") {
+    if (amount > currentBalance) { if (msgEl) msgEl.textContent = "Insufficient balance. Add funds first."; return; }
+    nextBalance = Number((currentBalance - amount).toFixed(2));
+    nextHoldings[asset] = Number((held + amount).toFixed(2));
+  } else {
+    if (amount > held) { if (msgEl) msgEl.textContent = `Not enough ${asset} position to sell.`; return; }
+    nextBalance = Number((currentBalance + amount).toFixed(2));
+    nextHoldings[asset] = Number((held - amount).toFixed(2));
   }
 
-  toast.textContent = message;
-  toast.classList.add("show");
+  const nextPortfolio = Number((nextHoldings.BTC + nextHoldings.BNB + nextHoldings.ETH).toFixed(2));
+  const { error: walletErr } = await velqorSupabase.from("wallets").update({ balance: nextBalance, portfolio_value: nextPortfolio, holdings: nextHoldings }).eq("user_id", currentUser.id);
+  if (walletErr) { console.error(walletErr); if (msgEl) msgEl.textContent = "Could not update wallet."; return; }
 
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 3000);
+  await velqorSupabase.from("transactions").insert({
+    user_id: currentUser.id, type: side === "buy" ? "trade_buy" : "trade_sell",
+    amount, status: "completed", description: `${side === "buy" ? "Bought" : "Sold"} ${asset} (${formatUsd(amount)})`
+  });
+
+  currentBalance = nextBalance; currentHoldings = nextHoldings;
+  $("#tradeAmountInput").value = "";
+  if (msgEl) msgEl.textContent = `${side === "buy" ? "Bought" : "Sold"} ${formatUsd(amount)} of ${asset}.`;
+  showToast(`${side === "buy" ? "Buy" : "Sell"} completed.`);
+  await loadUserWalletAndTransactions(currentUser.id);
 }
 
-/* ==========================================
-   7. USER PROFILE & SUPABASE WALLET/TX LOADER
-========================================== */
+$("#buyAssetBtn")?.addEventListener("click", () => executeTrade("buy"));
+$("#sellAssetBtn")?.addEventListener("click", () => executeTrade("sell"));
 
-function formatUsd(amount) {
-  const num = Number(amount) || 0;
-  return (
-    "$" +
-    num.toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })
-  );
-}
-
-function renderTransactions(listEl, transactions) {
+/* WALLET, TX & REFERRALS */
+function renderTransactions(listEl, txs) {
   if (!listEl) return;
-
-  if (!transactions || transactions.length === 0) {
-    listEl.innerHTML = `<div class="activity-row"><small class="subtle">No transactions yet.</small></div>`;
-    return;
-  }
-
-  listEl.innerHTML = transactions
-    .map(tx => {
-      const isCredit = tx.type === "deposit" || tx.type === "reward";
-      const sign = isCredit ? "+" : "-";
-      const label =
-        tx.description ||
-        (tx.type === "reward"
-          ? "Signup Bonus"
-          : tx.type === "deposit"
-          ? "Deposit"
-          : "Transfer");
-      const dateText = tx.created_at
-        ? new Date(tx.created_at).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric"
-          })
-        : "";
-
-      return `
-        <div class="activity-row">
-          <div>
-            <strong>${label}</strong>
-            <small class="subtle" style="display:block;">${dateText}</small>
-          </div>
-          <span class="${isCredit ? "positive" : ""}"><b>${sign}${formatUsd(tx.amount)}</b></span>
-        </div>
-      `;
-    })
-    .join("");
+  if (!txs || !txs.length) { listEl.innerHTML = `<div class="activity-row"><small class="subtle">No transactions yet.</small></div>`; return; }
+  listEl.innerHTML = txs.map(tx => {
+    const isCredit = tx.type === "deposit" || tx.type === "reward" || tx.type === "referral_bonus" || tx.type === "trade_sell";
+    const label = tx.description || (tx.type === "reward" ? "Signup Bonus" : tx.type || "Transaction");
+    const dateText = tx.created_at ? new Date(tx.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+    return `<div class="activity-row"><div><strong>${label}${tx.status ? ` · ${tx.status}` : ""}</strong><small class="subtle">${dateText}</small></div><span class="${isCredit ? "positive" : ""}"><b>${isCredit ? "+" : "-"}${formatUsd(tx.amount)}</b></span></div>`;
+  }).join("");
 }
+
+function applyTransactionFilter(filterKey) {
+  activeTxFilter = filterKey || "all";
+  $$("[data-tx-filter]").forEach(btn => btn.classList.toggle("active", btn.dataset.txFilter === activeTxFilter));
+  const filtered = activeTxFilter === "all" ? allTransactions : allTransactions.filter(tx => (tx.type || "").toLowerCase().includes(activeTxFilter));
+  renderTransactions($("#walletActivityList"), filtered);
+}
+$$("[data-tx-filter]").forEach(btn => btn.addEventListener("click", () => applyTransactionFilter(btn.dataset.txFilter)));
 
 async function loadUserWalletAndTransactions(userId) {
   if (!userId) return;
-
   try {
-    const { data: wallet } = await velqorSupabase
-      .from("wallets")
-      .select("balance, portfolio_value")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    const balance = Number(wallet?.balance ?? 0);
+    const { data: wallet } = await velqorSupabase.from("wallets").select("balance, portfolio_value, holdings").eq("user_id", userId).maybeSingle();
+    currentBalance = Number(wallet?.balance ?? 0);
     const portfolio = Number(wallet?.portfolio_value ?? 0);
-    currentBalance = balance;
+    const rawHoldings = wallet?.holdings || {};
+    currentHoldings = { BTC: Number(rawHoldings.BTC || 0), BNB: Number(rawHoldings.BNB || 0), ETH: Number(rawHoldings.ETH || 0) };
 
-    $$(".balance-amount").forEach(el => {
-      el.textContent = formatUsd(balance);
-    });
+    $$(".balance-amount").forEach(el => { el.textContent = formatUsd(currentBalance); });
+    if ($("#homePortfolioValue")) $("#homePortfolioValue").textContent = formatUsd(portfolio);
+    syncTradePanel();
 
-    if ($("#homePortfolioValue")) {
-      $("#homePortfolioValue").textContent = formatUsd(portfolio);
-    }
+    const { data: txs } = await velqorSupabase.from("transactions").select("*").eq("user_id", userId).order("created_at", { ascending: false });
+    allTransactions = txs || [];
+    renderTransactions($("#homeActivityList"), allTransactions.slice(0, 4));
+    applyTransactionFilter(activeTxFilter);
+  } catch (err) { console.error("Failed to load wallet/transactions:", err); }
+}
 
-    const { data: txs } = await velqorSupabase
-      .from("transactions")
-      .select("id, type, amount, description, created_at")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false });
-
-    renderTransactions($("#homeActivityList"), (txs || []).slice(0, 4));
-    renderTransactions($("#walletActivityList"), txs || []);
-  } catch (error) {
-    console.error("Failed to load wallet/transactions:", error);
+async function loadReferralData(userId) {
+  const linkInput = $("#referralLinkInput");
+  if (linkInput && userId) linkInput.value = `${window.location.origin}/?ref=${encodeURIComponent(userId)}`;
+  try {
+    const { data, error } = await velqorSupabase.from("referrals").select("*").eq("referrer_id", userId).order("created_at", { ascending: false });
+    if (error) throw error;
+    const rows = data || [];
+    const earned = rows.reduce((s, r) => s + Number(r.bonus_amount || 0), 0);
+    if ($("#referralCount")) $("#referralCount").textContent = String(rows.length);
+    if ($("#referralEarned")) $("#referralEarned").textContent = formatUsd(earned);
+    const listEl = $("#referralList");
+    if (!listEl) return;
+    listEl.innerHTML = rows.length
+      ? rows.map(r => `<div class="activity-row"><div><strong>${r.referred_email || r.referred_user_id || "Invited User"}</strong><small class="subtle">Status: ${r.status || "pending"}</small></div><span class="positive"><b>+${formatUsd(r.bonus_amount || 0)}</b></span></div>`).join("")
+      : `<div class="activity-row"><small class="subtle">No referrals recorded yet.</small></div>`;
+  } catch {
+    if ($("#referralCount")) $("#referralCount").textContent = "0";
+    if ($("#referralEarned")) $("#referralEarned").textContent = "$0.00";
   }
 }
 
+$("#copyReferralBtn")?.addEventListener("click", async () => {
+  const input = $("#referralLinkInput"); if (!input?.value) return;
+  try { await navigator.clipboard.writeText(input.value); } catch { input.select(); document.execCommand("copy"); }
+  showToast("Referral link copied!");
+});
+
 function resetDashboardDisplays() {
-  currentBalance = 0;
-  $$(".balance-amount").forEach(el => {
-    el.textContent = "$0.00";
-  });
+  currentBalance = 0; currentHoldings = { BTC: 0, BNB: 0, ETH: 0 }; allTransactions = [];
+  $$(".balance-amount").forEach(el => { el.textContent = "$0.00"; });
   if ($("#homePortfolioValue")) $("#homePortfolioValue").textContent = "$0.00";
-  renderTransactions($("#homeActivityList"), []);
-  renderTransactions($("#walletActivityList"), []);
+  syncTradePanel();
+  renderTransactions($("#homeActivityList"), []); renderTransactions($("#walletActivityList"), []);
 }
 
 function updateProfile() {
   if (!currentUser) return;
-
-  const name = currentUser.name || "VELQOR User";
-  const username = currentUser.username || "user";
-
-  if ($("#greetingName")) {
-    $("#greetingName").textContent = name.split(" ")[0];
-  }
-
-  if ($("#profileName")) {
-    $("#profileName").textContent = name;
-  }
-
-  if ($("#profileUsername")) {
-    $("#profileUsername").textContent = "@" + username;
-  }
-
-  if ($("#profileInitial")) {
-    $("#profileInitial").textContent = name.charAt(0).toUpperCase();
-  }
+  const name = currentUser.name || "VELQOR User", username = currentUser.username || "user";
+  if ($("#greetingName")) $("#greetingName").textContent = name.split(" ")[0];
+  if ($("#profileName")) $("#profileName").textContent = name;
+  if ($("#profileUsername")) $("#profileUsername").textContent = "@" + username;
+  if ($("#profileInitial")) $("#profileInitial").textContent = name.charAt(0).toUpperCase();
+  if ($("#sidebarName")) $("#sidebarName").textContent = name;
+  if ($("#sidebarEmail")) $("#sidebarEmail").textContent = currentUser.email || "";
+  if ($("#sidebarInitial")) $("#sidebarInitial").textContent = name.charAt(0).toUpperCase();
 }
 
 async function enterDashboard(userId) {
-  updateProfile();
-  showScreen("dashboard");
-  showDashboardPage("home");
-  if (userId) {
-    await loadUserWalletAndTransactions(userId);
-  }
+  updateProfile(); showScreen("dashboard"); showDashboardPage("home");
+  if (userId) { await loadUserWalletAndTransactions(userId); await loadReferralData(userId); }
 }
 
-/* ==========================================
-   8. AUTH NAVIGATION
-========================================== */
-
+/* AUTH */
 $("#goSignup")?.addEventListener("click", () => showScreen("signup"));
 $("#goLogin")?.addEventListener("click", () => showScreen("login"));
 $("#signupToLogin")?.addEventListener("click", () => showScreen("login"));
 $("#loginToSignup")?.addEventListener("click", () => showScreen("signup"));
+$$("[data-go-welcome]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); showScreen("welcome"); }));
 
-$$("[data-go-welcome]").forEach(button => {
-  button.addEventListener("click", event => {
-    event.preventDefault();
-    showScreen("welcome");
-  });
-});
-
-/* ==========================================
-   9. SIGNUP — SUPABASE
-========================================== */
-
-$("#signupForm")?.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const name = $("#fullName").value.trim();
-  const email = $("#signupEmail").value.trim();
-  const username = $("#newUsername").value.trim().toLowerCase();
-  const password = $("#newPassword").value;
-  const confirmPassword = $("#confirmPassword").value;
-
-  if (name.length < 2 || username.length < 3) {
-    showToast("Please enter valid details.");
-    return;
-  }
-
-  if (password.length < 6) {
-    showToast("Password must be at least 6 characters.");
-    return;
-  }
-
-  if (password !== confirmPassword) {
-    showToast("Passwords do not match.");
-    return;
-  }
+$("#signupForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("#fullName").value.trim(), email = $("#signupEmail").value.trim(), username = $("#newUsername").value.trim().toLowerCase();
+  const referralCode = ($("#referralCodeInput")?.value || localStorage.getItem("velqorRef") || "").trim();
+  const password = $("#newPassword").value, confirmPassword = $("#confirmPassword").value;
+  if (name.length < 2 || username.length < 3) return showToast("Please enter valid details.");
+  if (password.length < 6) return showToast("Password must be at least 6 characters.");
+  if (password !== confirmPassword) return showToast("Passwords do not match.");
 
   try {
     const { data, error } = await velqorSupabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: window.location.origin,
-        data: {
-          full_name: name,
-          username: username
-        }
-      }
+      email, password,
+      options: { emailRedirectTo: window.location.origin, data: { full_name: name, username, referred_by: referralCode || null } }
     });
-
     if (error) throw error;
-
-    $("#signupForm").reset();
-
+    $("#signupForm").reset(); localStorage.removeItem("velqorRef");
     if (data.session && data.user) {
-      currentUser = {
-        id: data.user.id,
-        name: data.user.user_metadata.full_name || name,
-        username: data.user.user_metadata.username || username,
-        email: data.user.email
-      };
-
-      await enterDashboard(data.user.id);
-      showToast("Welcome to VELQOR! $100.00 bonus credited.");
-    } else {
-      showScreen("login");
-      showToast("Account created! Verify your email, then log in.");
-    }
-  } catch (error) {
-    console.error("Signup error:", error);
-    showToast(error.message || "Account creation failed.");
-  }
+      currentUser = { id: data.user.id, name: data.user.user_metadata.full_name || name, username: data.user.user_metadata.username || username, email: data.user.email };
+      await enterDashboard(data.user.id); showToast("Welcome to VELQOR!");
+    } else { showScreen("login"); showToast("Account created! Verify your email, then log in."); }
+  } catch (err) { showToast(err.message || "Account creation failed."); }
 });
 
-/* ==========================================
-   10. LOGIN — SUPABASE
-========================================== */
-
-$("#loginForm")?.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const email = $("#loginEmail").value.trim();
-  const password = $("#loginPassword").value;
-
-  if (!email || !password) {
-    showToast("Enter your email and password.");
-    return;
-  }
-
-  const loginButton = $("#loginForm button[type='submit']");
-
-  if (loginButton) {
-    loginButton.disabled = true;
-    loginButton.textContent = "Logging in...";
-  }
-
+$("#loginForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("#loginEmail").value.trim(), password = $("#loginPassword").value, btn = $("#loginForm button[type='submit']");
+  if (btn) { btn.disabled = true; btn.textContent = "Logging in..."; }
   try {
-    const { data, error } = await velqorSupabase.auth.signInWithPassword({
-      email,
-      password
-    });
-
+    const { data, error } = await velqorSupabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
-
-    const user = data.user;
-
-    currentUser = {
-      id: user.id,
-      name: user.user_metadata.full_name || "VELQOR User",
-      username: user.user_metadata.username || "user",
-      email: user.email
-    };
-
-    $("#loginForm").reset();
-    await enterDashboard(user.id);
-    showToast("Welcome back!");
-  } catch (error) {
-    console.error("Login error:", error);
-    showToast(error.message || "Login failed. Please try again.");
-  } finally {
-    if (loginButton) {
-      loginButton.disabled = false;
-      loginButton.textContent = translations[currentLanguage].login || "Login";
-    }
-  }
+    const u = data.user;
+    currentUser = { id: u.id, name: u.user_metadata.full_name || "VELQOR User", username: u.user_metadata.username || "user", email: u.email };
+    $("#loginForm").reset(); await enterDashboard(u.id); showToast("Welcome back!");
+  } catch (err) { showToast(err.message || "Login failed."); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = getDict().login || "Login"; } }
 });
 
-/* ==========================================
-   11. DASHBOARD NAVIGATION & LOGOUT
-========================================== */
-
-$$("[data-page]").forEach(button => {
-  button.addEventListener("click", event => {
-    if (button.tagName === "A") event.preventDefault();
-
-    const page = button.dataset.page;
-    if (!pages.dashboard.classList.contains("hidden")) {
-      showDashboardPage(page);
-    }
-  });
-});
-
-$("#logoutButton")?.addEventListener("click", async () => {
+async function handleLogout() {
   try {
+    destroyLiveChart();
     const { error } = await velqorSupabase.auth.signOut();
     if (error) throw error;
+    currentUser = null; closeSidebar(); resetDashboardDisplays(); showScreen("welcome"); showToast("You have logged out.");
+  } catch (err) { showToast(err.message || "Logout failed."); }
+}
+$("#logoutButton")?.addEventListener("click", handleLogout);
+$("#sidebarLogoutBtn")?.addEventListener("click", handleLogout);
 
-    currentUser = null;
-    resetDashboardDisplays();
-    showScreen("welcome");
-    showToast("You have logged out.");
-  } catch (error) {
-    console.error("Logout error:", error);
-    showToast(error.message || "Logout failed.");
+$$("[data-page]").forEach(btn => btn.addEventListener("click", e => {
+  if (btn.tagName === "A") e.preventDefault();
+  const { page, filter } = btn.dataset;
+  if (!pages.dashboard.classList.contains("hidden")) {
+    depositModal?.classList.add("hidden");
+    showDashboardPage(page);
+    if (filter) applyTransactionFilter(filter);
+    closeSidebar();
   }
-});
+}));
 
-/* ==========================================
-   12. THEME & LANGUAGE
-========================================== */
-
+/* THEME & LANGUAGE */
 function applyTheme(theme) {
   document.body.classList.toggle("light-theme", theme === "light");
-
-  $$("[data-theme-toggle]").forEach(button => {
-    button.textContent = theme === "light" ? "🌙 Dark" : "☀️ Light";
-  });
-
-  localStorage.setItem("velqorTheme", theme);
-  drawMarketChart();
-  drawInvestChart();
+  $$("[data-theme-toggle]").forEach(b => { b.textContent = theme === "light" ? "🌙 Dark" : "☀️ Light"; });
+  localStorage.setItem("velqorTheme", theme); drawMarketChart(); drawInvestChart();
 }
-
-$$("[data-theme-toggle]").forEach(button => {
-  button.addEventListener("click", () => {
-    const newTheme = document.body.classList.contains("light-theme")
-      ? "dark"
-      : "light";
-    applyTheme(newTheme);
-  });
-});
-
+$$("[data-theme-toggle]").forEach(b => b.addEventListener("click", () => applyTheme(document.body.classList.contains("light-theme") ? "dark" : "light")));
 applyTheme(localStorage.getItem("velqorTheme") || "dark");
 
-function applyLanguage(language) {
-  const dictionary = translations[language] || translations.en;
-
-  currentLanguage = language;
-  document.documentElement.lang = language;
-  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-
-  $$("[data-i18n]").forEach(element => {
-    const key = element.dataset.i18n;
-    if (dictionary[key] !== undefined) {
-      element.innerHTML = dictionary[key];
-    }
-  });
-
-  $$("[data-language]").forEach(select => {
-    select.value = language;
-  });
-
-  localStorage.setItem("velqorLanguage", language);
+function applyLanguage(lang) {
+  const dict = translations[lang] || translations.en;
+  currentLanguage = lang; document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $$("[data-i18n]").forEach(el => { if (dict[el.dataset.i18n] !== undefined) el.innerHTML = dict[el.dataset.i18n]; });
+  $$("[data-language]").forEach(s => { s.value = lang; });
+  localStorage.setItem("velqorLanguage", lang);
 }
-
-$$("[data-language]").forEach(select => {
-  select.addEventListener("change", () => {
-    applyLanguage(select.value);
-  });
-});
-
+$$("[data-language]").forEach(s => s.addEventListener("change", () => applyLanguage(s.value)));
 applyLanguage(currentLanguage);
 
-/* ==========================================
-   13. DEPOSIT & WITHDRAW MODALS
-========================================== */
-
-const depositModal = $("#depositModal");
-const closeDepositModal = $("#closeDepositModal");
-const copyAddressBtn = $("#copyAddressBtn");
-const depositAddressInput = $("#usdtAddress");
-const depositNetworkBadge = $("#depositNetworkBadge");
-
+/* DEPOSIT, CONFIRM & WITHDRAW */
+const depositModal = $("#depositModal"), closeDepositModal = $("#closeDepositModal"), copyAddressBtn = $("#copyAddressBtn"), depositAddressInput = $("#usdtAddress"), depositNetworkBadge = $("#depositNetworkBadge");
 function setDepositNetwork(coinKey) {
   const info = DEPOSIT_ADDRESSES[coinKey] || DEPOSIT_ADDRESSES.USDT_TRC20;
   selectedDepositCoin = DEPOSIT_ADDRESSES[coinKey] ? coinKey : "USDT_TRC20";
-
-  if (depositNetworkBadge) {
-    depositNetworkBadge.textContent = info.badge;
-  }
-
-  if (depositAddressInput) {
-    depositAddressInput.value = info.address;
-  }
-
-  $$("[data-deposit-coin]").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.depositCoin === selectedDepositCoin);
-  });
+  if (depositNetworkBadge) depositNetworkBadge.textContent = info.badge;
+  if (depositAddressInput) depositAddressInput.value = info.address;
+  $$("[data-deposit-coin]").forEach(b => b.classList.toggle("active", b.dataset.depositCoin === selectedDepositCoin));
 }
+$$("[data-deposit-coin]").forEach(b => b.addEventListener("click", () => setDepositNetwork(b.dataset.depositCoin)));
 
-$$("[data-deposit-coin]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    setDepositNetwork(btn.dataset.depositCoin);
-  });
+$("#confirmDepositBtn")?.addEventListener("click", async () => {
+  const amount = parseFloat($("#depositAmountInput")?.value), txid = ($("#depositTxidInput")?.value || "").trim(), statusMsg = $("#depositStatusMsg");
+  const info = DEPOSIT_ADDRESSES[selectedDepositCoin] || DEPOSIT_ADDRESSES.USDT_TRC20;
+  if (!amount || amount <= 0) { if (statusMsg) statusMsg.textContent = "Enter a valid deposit amount."; return; }
+  const { data: { user } } = await velqorSupabase.auth.getUser();
+  if (!user) { if (statusMsg) statusMsg.textContent = "Please log in first."; return; }
+  const { error } = await velqorSupabase.from("transactions").insert({ user_id: user.id, type: "deposit", amount, status: "pending", description: `${info.label} deposit${txid ? " · TXID: " + txid : ""}` });
+  if (error) { if (statusMsg) statusMsg.textContent = "Could not save proof. Try again."; }
+  else { if (statusMsg) statusMsg.textContent = "Saved! Pending verification."; $("#depositAmountInput").value = ""; $("#depositTxidInput").value = ""; showToast("Deposit proof submitted for review."); await loadUserWalletAndTransactions(user.id); }
 });
 
-const withdrawModal = $("#withdrawModal");
-const closeWithdrawModal = $("#closeWithdrawModal");
-const withdrawForm = $("#withdrawForm");
-const withdrawErrorPopup = $("#withdrawErrorPopup");
-const withdrawStatusCard = $("#withdrawStatusCard");
-const withdrawStatusIcon = $("#withdrawStatusIcon");
-const withdrawStatusTitle = $("#withdrawStatusTitle");
-const withdrawErrorText = $("#withdrawErrorText");
-const closeErrorPopup = $("#closeErrorPopup");
-const withdrawGoHomeBtn = $("#withdrawGoHomeBtn");
-
-function openVqModal(el) {
-  if (!el) return;
-  el.classList.remove("hidden");
-  el.classList.add("active");
-  el.setAttribute("aria-hidden", "false");
+const withdrawModal = $("#withdrawModal"), closeWithdrawModal = $("#closeWithdrawModal"), withdrawForm = $("#withdrawForm"), withdrawErrorPopup = $("#withdrawErrorPopup"), withdrawStatusCard = $("#withdrawStatusCard"), withdrawStatusIcon = $("#withdrawStatusIcon"), withdrawStatusTitle = $("#withdrawStatusTitle"), withdrawErrorText = $("#withdrawErrorText"), closeErrorPopup = $("#closeErrorPopup"), withdrawGoHomeBtn = $("#withdrawGoHomeBtn");
+const openVqModal = el => { if (!el) return; el.classList.remove("hidden"); el.classList.add("active"); el.setAttribute("aria-hidden", "false"); };
+const closeVqModal = el => { if (!el) return; el.classList.remove("active"); el.classList.add("hidden"); el.setAttribute("aria-hidden", "true"); };
+function setWithdrawPopupState(mode, msg) {
+  const t = getDict(), isProc = mode === "processing";
+  withdrawStatusCard?.classList.toggle("is-processing", isProc);
+  if (withdrawStatusIcon) withdrawStatusIcon.textContent = isProc ? "⏳" : "!";
+  if (withdrawStatusTitle) withdrawStatusTitle.textContent = isProc ? t.withdrawProcessingTitle : t.withdrawFailedTitle;
+  if (withdrawErrorText) withdrawErrorText.textContent = msg;
 }
+closeVqModal(withdrawModal); closeVqModal(withdrawErrorPopup);
 
-function closeVqModal(el) {
-  if (!el) return;
-  el.classList.remove("active");
-  el.classList.add("hidden");
-  el.setAttribute("aria-hidden", "true");
-}
-
-function setWithdrawPopupState(mode, message) {
-  const t = translations[currentLanguage] || translations.en;
-  const isProcessing = mode === "processing";
-
-  if (withdrawStatusCard) {
-    withdrawStatusCard.classList.toggle("is-processing", isProcessing);
-  }
-  if (withdrawStatusIcon) {
-    withdrawStatusIcon.textContent = isProcessing ? "⏳" : "!";
-  }
-  if (withdrawStatusTitle) {
-    withdrawStatusTitle.textContent = isProcessing
-      ? t.withdrawProcessingTitle
-      : t.withdrawFailedTitle;
-  }
-  if (withdrawErrorText) {
-    withdrawErrorText.textContent = message;
-  }
-}
-
-closeVqModal(withdrawModal);
-closeVqModal(withdrawErrorPopup);
-
-$$("[data-action]").forEach(button => {
-  button.addEventListener("click", () => {
-    const action = button.dataset.action;
-
-    if (action === "deposit" && depositModal) {
-      setDepositNetwork(selectedDepositCoin);
-      depositModal.classList.remove("hidden");
-    }
-
-    if (action === "withdraw") {
-      openVqModal(withdrawModal);
-    }
-  });
-});
-
+$$("[data-action]").forEach(btn => btn.addEventListener("click", () => {
+  const action = btn.dataset.action; closeSidebar();
+  if (action === "deposit" && depositModal) { setDepositNetwork(btn.dataset.depositCoin || selectedDepositCoin); depositModal.classList.remove("hidden"); }
+  if (action === "withdraw") openVqModal(withdrawModal);
+}));
 closeWithdrawModal?.addEventListener("click", () => closeVqModal(withdrawModal));
-withdrawModal?.addEventListener("click", event => {
-  if (event.target === withdrawModal) {
-    closeVqModal(withdrawModal);
-  }
-});
+withdrawModal?.addEventListener("click", e => { if (e.target === withdrawModal) closeVqModal(withdrawModal); });
+withdrawGoHomeBtn?.addEventListener("click", () => { closeVqModal(withdrawErrorPopup); showDashboardPage("home"); });
 
-withdrawGoHomeBtn?.addEventListener("click", () => {
-  closeVqModal(withdrawErrorPopup);
-  showDashboardPage("home");
-});
-
-withdrawForm?.addEventListener("submit", event => {
-  event.preventDefault();
-
-  const t = translations[currentLanguage] || translations.en;
-  const network = $("#withdrawNetwork")?.value || "USDT-TRC20";
-  const address = $("#withdrawAddress")?.value.trim() || "";
-  const amount = parseFloat($("#withdrawAmount")?.value);
-  const submitBtn = withdrawForm.querySelector("button[type='submit']");
-
-  if (!address || isNaN(amount) || amount <= 0) {
-    setWithdrawPopupState("error", t.invalidWithdraw);
-    closeVqModal(withdrawModal);
-    openVqModal(withdrawErrorPopup);
-    return;
-  }
-
-  
+withdrawForm?.addEventListener("submit", e => {
+  e.preventDefault();
+  const t = getDict(), network = $("#withdrawNetwork")?.value || "USDT-TRC20", address = $("#withdrawAddress")?.value.trim() || "", amount = parseFloat($("#withdrawAmount")?.value), btn = withdrawForm.querySelector("button[type='submit']");
+  if (!address || isNaN(amount) || amount <= 0) { setWithdrawPopupState("error", t.invalidWithdraw); closeVqModal(withdrawModal); return openVqModal(withdrawErrorPopup); }
   if (currentBalance <= 0 || amount > currentBalance) {
-    const msg =
-      currentBalance <= 0
-        ? t.insufficientZero
-        : `${t.insufficientPartial} ${formatUsd(currentBalance)}.`;
-    setWithdrawPopupState("error", msg);
-    closeVqModal(withdrawModal);
-    openVqModal(withdrawErrorPopup);
-    return;
+    setWithdrawPopupState("error", currentBalance <= 0 ? t.insufficientZero : `${t.insufficientPartial} ${formatUsd(currentBalance)}.`);
+    closeVqModal(withdrawModal); return openVqModal(withdrawErrorPopup);
   }
-
-  const originalText = submitBtn ? submitBtn.textContent : t.confirmWithdraw;
-  if (submitBtn) {
-    submitBtn.disabled = true;
-    submitBtn.textContent = t.processingBtn;
-  }
-
-  // ~85% Processing, ~15% Error
+  const orig = btn ? btn.textContent : t.confirmWithdraw;
+  if (btn) { btn.disabled = true; btn.textContent = t.processingBtn; }
   const showError = Math.random() < 0.15;
-
   setTimeout(() => {
-    if (submitBtn) {
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalText;
-    }
-
-    closeVqModal(withdrawModal);
-    withdrawForm.reset();
-
-    if (showError) {
-      setWithdrawPopupState("error", `${t.txErrorMsg} (${formatUsd(amount)} · ${network})`);
-    } else {
-      setWithdrawPopupState("processing", `${t.txProcessingMsg} (${formatUsd(amount)} · ${network})`);
-    }
-
+    if (btn) { btn.disabled = false; btn.textContent = orig; }
+    closeVqModal(withdrawModal); withdrawForm.reset();
+    setWithdrawPopupState(showError ? "error" : "processing", `${showError ? t.txErrorMsg : t.txProcessingMsg} (${formatUsd(amount)} · ${network})`);
     openVqModal(withdrawErrorPopup);
   }, 1500);
 });
-
 closeErrorPopup?.addEventListener("click", () => closeVqModal(withdrawErrorPopup));
-withdrawErrorPopup?.addEventListener("click", event => {
-  if (event.target === withdrawErrorPopup) {
-    closeVqModal(withdrawErrorPopup);
-  }
-});
-
-closeDepositModal?.addEventListener("click", () => {
-  depositModal.classList.add("hidden");
-});
-
-depositModal?.addEventListener("click", event => {
-  if (event.target === depositModal) {
-    depositModal.classList.add("hidden");
-  }
-});
+withdrawErrorPopup?.addEventListener("click", e => { if (e.target === withdrawErrorPopup) closeVqModal(withdrawErrorPopup); });
+closeDepositModal?.addEventListener("click", () => depositModal.classList.add("hidden"));
+depositModal?.addEventListener("click", e => { if (e.target === depositModal) depositModal.classList.add("hidden"); });
 
 copyAddressBtn?.addEventListener("click", async () => {
   if (!depositAddressInput) return;
-
-  const t = translations[currentLanguage] || translations.en;
-  const info = DEPOSIT_ADDRESSES[selectedDepositCoin] || DEPOSIT_ADDRESSES.USDT_TRC20;
-
-  try {
-    await navigator.clipboard.writeText(depositAddressInput.value);
-  } catch {
-    depositAddressInput.select();
-    document.execCommand("copy");
-  }
-
-  copyAddressBtn.textContent = t.copiedAddress;
-  showToast(`${info.label} address copied!`);
-
-  setTimeout(() => {
-    copyAddressBtn.textContent = t.copyAddress;
-  }, 1500);
+  const t = getDict(), info = DEPOSIT_ADDRESSES[selectedDepositCoin] || DEPOSIT_ADDRESSES.USDT_TRC20;
+  try { await navigator.clipboard.writeText(depositAddressInput.value); } catch { depositAddressInput.select(); document.execCommand("copy"); }
+  copyAddressBtn.textContent = t.copiedAddress; showToast(`${info.label} address copied!`);
+  setTimeout(() => { copyAddressBtn.textContent = t.copyAddress; }, 1500);
 });
 
-/* ==========================================
-   14. INVESTMENTS CHARTS
-========================================== */
+/* TRANSFER */
+$("#transferForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  const recipient = $("#transferRecipient")?.value.trim(), amount = parseFloat($("#transferAmount")?.value), note = ($("#transferNote")?.value || "").trim(), statusEl = $("#transferStatusText");
+  if (!recipient || !amount || amount <= 0) return;
+  if (amount > currentBalance) { if (statusEl) statusEl.textContent = "Insufficient available balance."; return; }
+  const { data: { user } } = await velqorSupabase.auth.getUser(); if (!user) return;
+  const { error } = await velqorSupabase.from("transactions").insert({ user_id: user.id, type: "transfer", amount, status: "pending", description: `Transfer to ${recipient}${note ? " · " + note : ""}` });
+  if (error) { if (statusEl) statusEl.textContent = "Could not record transfer."; }
+  else { $("#transferForm").reset(); if (statusEl) statusEl.textContent = "Transfer request logged as pending."; showToast("Transfer request submitted."); await loadUserWalletAndTransactions(user.id); }
+});
 
+/* ALLOCATION CHARTS & MARKETS */
 const investPlans = {
-  growth: {
-    name: "Growth Pool",
-    apy: "+14.2% APY",
-    value: 4500,
-    volatility: 0.004,
-    drift: 0.0012
-  },
-  index: {
-    name: "Index Basket",
-    apy: "+9.8% APY",
-    value: 2460,
-    volatility: 0.0025,
-    drift: 0.0008
-  },
-  treasury: {
-    name: "USDT Treasury",
-    apy: "+6.5% APY",
-    value: 1240,
-    volatility: 0.0008,
-    drift: 0.0004
-  }
+  growth: { name: "Growth Pool", apy: "+14.2% APY", value: 4500, volatility: 0.004, drift: 0.0012 },
+  index: { name: "Index Basket", apy: "+9.8% APY", value: 2460, volatility: 0.0025, drift: 0.0008 },
+  treasury: { name: "USDT Treasury", apy: "+6.5% APY", value: 1240, volatility: 0.0008, drift: 0.0004 }
 };
-
-let selectedInvestPlan = "growth";
-let selectedInvestRange = "1W";
+let selectedInvestPlan = "growth", selectedInvestRange = "1W";
 
 function generateInvestSeries() {
-  const plan = investPlans[selectedInvestPlan];
-  const points =
-    selectedInvestRange === "1W"
-      ? 24
-      : selectedInvestRange === "1M"
-      ? 35
-      : selectedInvestRange === "3M"
-      ? 45
-      : 60;
-
-  let val = plan.value * 0.94;
-  investSeries = [];
-
-  for (let i = 0; i < points; i++) {
-    const step = (Math.random() - 0.46 + plan.drift * 10) * plan.volatility;
-    val = Math.max(10, val * (1 + step));
-    investSeries.push(val);
-  }
-
-  plan.value = investSeries[investSeries.length - 1];
-  updateInvestDisplay();
-  drawInvestChart();
+  const plan = investPlans[selectedInvestPlan], points = selectedInvestRange === "1W" ? 24 : selectedInvestRange === "1M" ? 35 : selectedInvestRange === "3M" ? 45 : 60;
+  let val = plan.value * 0.94; investSeries = [];
+  for (let i = 0; i < points; i++) { val = Math.max(10, val * (1 + (Math.random() - 0.46 + plan.drift * 10) * plan.volatility)); investSeries.push(val); }
+  plan.value = investSeries[investSeries.length - 1]; updateInvestDisplay(); drawInvestChart();
 }
 
 function updateInvestDisplay() {
   if (!investSeries.length) return;
-
-  const plan = investPlans[selectedInvestPlan];
-  const titleEl = $("#investPlanTitle");
-  const apyEl = $("#investApyBadge");
-  const valueEl = $("#investValue");
-  const changeEl = $("#investChange");
-
-  if (!titleEl || !apyEl || !valueEl || !changeEl) return;
-
-  const startVal = investSeries[0];
-  const endVal = investSeries[investSeries.length - 1];
-  const pct = ((endVal - startVal) / startVal) * 100;
-
-  titleEl.textContent = plan.name;
-  apyEl.textContent = plan.apy;
-  valueEl.textContent =
-    "$" +
-    endVal.toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
-
-  changeEl.textContent =
-    (pct >= 0 ? "+" : "") + pct.toFixed(2) + "% (" + selectedInvestRange + ")";
-  changeEl.classList.toggle("positive", pct >= 0);
-  changeEl.classList.toggle("negative", pct < 0);
+  const plan = investPlans[selectedInvestPlan], pct = ((investSeries[investSeries.length - 1] - investSeries[0]) / investSeries[0]) * 100;
+  if ($("#investPlanTitle")) $("#investPlanTitle").textContent = plan.name;
+  if ($("#investApyBadge")) $("#investApyBadge").textContent = plan.apy;
+  if ($("#investValue")) $("#investValue").textContent = formatUsd(investSeries[investSeries.length - 1]);
+  if ($("#investChange")) { $("#investChange").textContent = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}% (${selectedInvestRange})`; $("#investChange").classList.toggle("positive", pct >= 0); $("#investChange").classList.toggle("negative", pct < 0); }
 }
 
-$$(".invest-plan-btn").forEach(button => {
-  button.addEventListener("click", () => {
-    selectedInvestPlan = button.dataset.plan;
-    $$(".invest-plan-btn").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.plan === selectedInvestPlan);
-    });
-    generateInvestSeries();
-  });
-});
+$$(".invest-plan-btn").forEach(b => b.addEventListener("click", () => { selectedInvestPlan = b.dataset.plan; $$(".invest-plan-btn").forEach(x => x.classList.toggle("active", x === b)); generateInvestSeries(); }));
+$$(".invest-range-btn").forEach(b => b.addEventListener("click", () => { selectedInvestRange = b.dataset.irange; $$(".invest-range-btn").forEach(x => x.classList.toggle("active", x === b)); generateInvestSeries(); }));
+if (investCanvas) { generateInvestSeries(); window.addEventListener("resize", drawInvestChart); }
 
-$$(".invest-range-btn").forEach(button => {
-  button.addEventListener("click", () => {
-    selectedInvestRange = button.dataset.irange;
-    $$(".invest-range-btn").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.irange === selectedInvestRange);
-    });
-    generateInvestSeries();
-  });
-});
-
-if (investCanvas) {
-  generateInvestSeries();
-  window.addEventListener("resize", drawInvestChart);
-}
-
-/* ==========================================
-   15. 60 FPS MARKETS ENGINE
-========================================== */
-
-const marketAssets = {
-  BTC: { name: "BTC / USD", price: 67420, volatility: 0.0015 },
-  ETH: { name: "ETH / USD", price: 3520, volatility: 0.002 },
-  EUR: { name: "EUR / USD", price: 1.08, volatility: 0.0005 }
-};
-
-let selectedAsset = "BTC";
-let selectedRange = "1H";
-let lastMarketTickTime = 0;
+const marketAssets = { BTC: { name: "BTC / USD", price: 87500, volatility: 0.0015 }, ETH: { name: "ETH / USD", price: 3150, volatility: 0.002 }, EUR: { name: "EUR / USD", price: 1.08, volatility: 0.0005 } };
+let selectedAsset = "BTC", selectedRange = "1H", lastMarketTickTime = 0;
 
 function generateMarketHistory() {
-  const asset = marketAssets[selectedAsset];
-  let price = asset.price;
-  marketPrices = [];
-
-  for (let i = 0; i < 50; i++) {
-    const movement = (Math.random() - 0.48) * asset.volatility;
-    price *= 1 + movement;
-    marketPrices.push(price);
-  }
-
-  asset.price = price;
-  updateMarketDisplay();
+  const asset = marketAssets[selectedAsset]; let price = asset.price; marketPrices = [];
+  for (let i = 0; i < 50; i++) { price *= 1 + (Math.random() - 0.48) * asset.volatility; marketPrices.push(price); }
+  asset.price = price; updateMarketDisplay();
 }
 
 function updateMarketDisplay() {
   if (!marketPrices.length) return;
-
-  const asset = marketAssets[selectedAsset];
-  const priceElement = $("#chartPrice");
-  const pairElement = $("#chartPair");
-  const changeElement = $("#chartChange");
-
-  if (!priceElement || !pairElement || !changeElement) return;
-
-  const firstPrice = marketPrices[0];
-  const lastPrice = marketPrices[marketPrices.length - 1];
-  const change = ((lastPrice - firstPrice) / firstPrice) * 100;
-
-  pairElement.textContent = asset.name;
-  priceElement.textContent =
-    "$" +
-    lastPrice.toLocaleString("en-US", {
-      minimumFractionDigits: selectedAsset === "EUR" ? 4 : 2,
-      maximumFractionDigits: selectedAsset === "EUR" ? 4 : 2
-    });
-
-  changeElement.textContent = (change >= 0 ? "+" : "") + change.toFixed(2) + "%";
-  changeElement.classList.toggle("positive", change >= 0);
-  changeElement.classList.toggle("negative", change < 0);
+  const asset = marketAssets[selectedAsset], pct = ((marketPrices[marketPrices.length - 1] - marketPrices[0]) / marketPrices[0]) * 100;
+  if ($("#chartPair")) $("#chartPair").textContent = asset.name;
+  if ($("#chartPrice")) { const d = selectedAsset === "EUR" ? 4 : 2; $("#chartPrice").textContent = "$" + marketPrices[marketPrices.length - 1].toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  if ($("#chartChange")) { $("#chartChange").textContent = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`; $("#chartChange").classList.toggle("positive", pct >= 0); $("#chartChange").classList.toggle("negative", pct < 0); }
+  if ($("#marketRowBtc")) $("#marketRowBtc").textContent = formatUsd(marketAssets.BTC.price);
+  if ($("#marketRowEth")) $("#marketRowEth").textContent = formatUsd(marketAssets.ETH.price);
 }
 
-function selectMarket(asset) {
-  if (!marketAssets[asset]) return;
-  selectedAsset = asset;
+$$("#marketsView .pair-button").forEach(b => b.addEventListener("click", () => { selectedAsset = b.dataset.pair; $$("#marketsView .pair-button").forEach(x => x.classList.toggle("active", x === b)); generateMarketHistory(); }));
+$$(".time-button").forEach(b => b.addEventListener("click", () => { selectedRange = b.dataset.range; $$(".time-button").forEach(x => x.classList.toggle("active", x === b)); generateMarketHistory(); }));
 
-  $$("#marketsView .pair-button").forEach(button => {
-    button.classList.toggle("active", button.dataset.pair === asset);
-  });
-
-  generateMarketHistory();
-}
-
-function selectMarketRange(range) {
-  const validRanges = ["1H", "24H", "7D", "1M"];
-  if (!validRanges.includes(range)) return;
-  selectedRange = range;
-
-  $$(".time-button").forEach(button => {
-    button.classList.toggle("active", button.dataset.range === range);
-  });
-
-  generateMarketHistory();
-}
-
-$$("#marketsView .pair-button").forEach(button => {
-  button.addEventListener("click", () => selectMarket(button.dataset.pair));
-});
-
-$$(".time-button").forEach(button => {
-  button.addEventListener("click", () => selectMarketRange(button.dataset.range));
-});
-
-function stepMarketPrice() {
-  const asset = marketAssets[selectedAsset];
-  if (!marketPrices.length) return;
-
-  const previousPrice = marketPrices[marketPrices.length - 1];
-  const movement = (Math.random() - 0.49) * asset.volatility * 0.6;
-  const newPrice = previousPrice * (1 + movement);
-
-  marketPrices.push(newPrice);
-  if (marketPrices.length > 50) {
-    marketPrices.shift();
-  }
-
-  asset.price = newPrice;
-  updateMarketDisplay();
-}
-
-function runMarketLoop(timestamp) {
+function runMarketLoop(ts) {
   if (marketCanvas && views.markets && !views.markets.classList.contains("hidden")) {
-    if (!lastMarketTickTime) lastMarketTickTime = timestamp;
-    if (timestamp - lastMarketTickTime >= 350) {
-      stepMarketPrice();
-      lastMarketTickTime = timestamp;
+    if (!lastMarketTickTime) lastMarketTickTime = ts;
+    if (ts - lastMarketTickTime >= 350) {
+      const asset = marketAssets[selectedAsset], next = marketPrices[marketPrices.length - 1] * (1 + (Math.random() - 0.49) * asset.volatility * 0.6);
+      marketPrices.push(next); if (marketPrices.length > 50) marketPrices.shift(); asset.price = next; updateMarketDisplay(); lastMarketTickTime = ts;
     }
     drawMarketChart();
   }
   requestAnimationFrame(runMarketLoop);
 }
-
-if (marketCanvas) {
-  generateMarketHistory();
-  requestAnimationFrame(runMarketLoop);
-  window.addEventListener("resize", drawMarketChart);
-}
-
-/* ==========================================
-   16. RESTORE SUPABASE SESSION
-========================================== */
+if (marketCanvas) { generateMarketHistory(); requestAnimationFrame(runMarketLoop); window.addEventListener("resize", drawMarketChart); }
 
 async function restoreSession() {
   try {
     const { data, error } = await velqorSupabase.auth.getSession();
     if (error) throw error;
-
-    if (data.session && data.session.user) {
-      const user = data.session.user;
-      currentUser = {
-        id: user.id,
-        name: user.user_metadata.full_name || "VELQOR User",
-        username: user.user_metadata.username || "user",
-        email: user.email
-      };
-
-      await enterDashboard(user.id);
-    } else {
-      showScreen("welcome");
-    }
-  } catch (error) {
-    console.error("Session restoration error:", error);
-    showScreen("welcome");
-  }
+    if (data.session?.user) {
+      const u = data.session.user;
+      currentUser = { id: u.id, name: u.user_metadata.full_name || "VELQOR User", username: u.user_metadata.username || "user", email: u.email };
+      await enterDashboard(u.id);
+    } else showScreen("welcome");
+  } catch (err) { console.error("Session restoration error:", err); showScreen("welcome"); }
 }
-
-/* ==========================================
-   17. START APPLICATION
-========================================== */
 
 showScreen("welcome");
 restoreSession();
