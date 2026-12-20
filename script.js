@@ -14,7 +14,8 @@ const DEPOSIT_ADDRESSES = {
   BTC: { badge: "BTC · Bitcoin", label: "BTC (Bitcoin)", address: "1GiUUMN2ayTsSGVvbt5ztR88xpsbxC6LpH" }
 };
 
-const TAP_LOADER_MS = 3200; // 3–4s global tap delay (adjust between 3000–4000)
+const TAP_LOADER_MS = 650; // Fast tap-loader duration (<= 1s)
+const TX_ADDR_STORAGE_KEY = "velqor_tx_addresses";
 
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
@@ -169,6 +170,99 @@ const translations = {
     menuReferrals: "Ajánlási napló", loadingAction: "Betöltés...", loadingInvestment: "Befektetések betöltése...",
     transactionReceipt: "Tranzakciós nyugta", copyId: "Azonosító másolása", downloadReceipt: "Nyugta letöltése",
     done: "Kész", buy: "Vétel", sell: "Eladás"
+  },
+  fr: {
+    eyebrow: "VOTRE AVENIR FINANCIER COMMENCE ICI", heroTitle: 'La finance sans <span>frontières.</span>',
+    heroCopy: "Bienvenue sur VELQOR. Une façon plus simple et plus intelligente de gérer votre univers financier.",
+    createAccount: "Créer un compte", login: "Connexion", signupCopy: "Créez votre compte VELQOR pour commencer.",
+    fullName: "Nom complet", username: "Nom d'utilisateur", alreadyHave: "Vous avez déjà un compte ?",
+    noAccount: "Pas encore de compte ?", loginCopy: "Entrez votre e-mail et votre mot de passe.", back: "← Retour",
+    overview: "APERÇU DU COMPTE", hello: "Bonjour", welcomeBack: "Bon retour sur votre tableau de bord.",
+    totalBalance: "Solde total", deposit: "＋ Dépôt", withdraw: "↗ Retrait", quickAccess: "Accès rapide",
+    wallet: "Portefeuille", walletDesc: "Voir l'activité", investments: "Investissements", investDesc: "Suivre et analyser",
+    markets: "Marchés", marketsDesc: "Aperçu du marché", profile: "Profil", profileDesc: "Vos informations",
+    investmentOverview: "Aperçu des investissements", portfolioValue: "Valeur du portefeuille", monthlyChange: "Variation mensuelle",
+    activePlans: "Plans actifs", recentActivity: "Activité récente", viewAll: "Tout voir",
+    yourWallet: "VOTRE PORTEFEUILLE", availableBalance: "Solde disponible", transactionHistory: "Historique des transactions",
+    explore: "ANALYSE DU PORTEFEUILLE", marketSnapshot: "APERÇU DU MARCHÉ", account: "COMPTE", logout: "Déconnexion",
+    home: "Accueil", depositTitle: "Adresse de dépôt",
+    depositArrivalNote: "Les fonds arrivent généralement en 5 à 10 minutes après confirmation réseau.",
+    copyAddress: "Copier l'adresse", copiedAddress: "Copié !", withdrawTitle: "Retirer des fonds",
+    networkLabel: "Réseau", addressLabel: "Adresse du portefeuille", amountLabel: "Montant (USD)",
+    confirmWithdraw: "Confirmer le retrait", processingBtn: "Traitement...",
+    withdrawFailedTitle: "Échec du retrait", withdrawProcessingTitle: "Retrait en cours",
+    txProcessingMsg: "Votre retrait est en cours de traitement. Veuillez patienter pour la confirmation réseau.",
+    txErrorMsg: "Le retrait n'a pas pu être traité. Réessayez plus tard.",
+    insufficientZero: "Solde insuffisant. Votre solde disponible est de $0.00.",
+    insufficientPartial: "Solde insuffisant. Votre solde disponible est de", invalidWithdraw: "Veuillez saisir une adresse de portefeuille et un montant valides.",
+    goToHome: "Aller à l'accueil", closeBtn: "Fermer", menuDashboard: "Tableau de bord", menuInvest: "Investir",
+    menuDeposit: "Dépôt", menuWithdraw: "Retrait", menuTransfer: "Transférer",
+    menuTransferHistory: "Historique des transferts", menuInterestLog: "Journal des intérêts", menuTransactions: "Transactions",
+    menuReferrals: "Parrainages", loadingAction: "Chargement...", loadingInvestment: "Chargement des investissements...",
+    transactionReceipt: "Reçu de transaction", copyId: "Copier l'ID", downloadReceipt: "Télécharger le reçu",
+    done: "Terminé", buy: "Acheter", sell: "Vendre"
+  },
+  es: {
+    eyebrow: "TU FUTURO FINANCIERO COMIENZA AQUÍ", heroTitle: 'Finanzas sin <span>fronteras.</span>',
+    heroCopy: "Bienvenido a VELQOR. Una forma más simple e inteligente de gestionar tu mundo financiero.",
+    createAccount: "Crear cuenta", login: "Iniciar sesión", signupCopy: "Crea tu cuenta de VELQOR para empezar.",
+    fullName: "Nombre completo", username: "Usuario", alreadyHave: "¿Ya tienes una cuenta?",
+    noAccount: "¿No tienes una cuenta?", loginCopy: "Ingresa tu correo y contraseña.", back: "← Volver",
+    overview: "RESUMEN DE CUENTA", hello: "Hola", welcomeBack: "Bienvenido de nuevo a tu panel.",
+    totalBalance: "Saldo total", deposit: "＋ Depositar", withdraw: "↗ Retirar", quickAccess: "Acceso rápido",
+    wallet: "Billetera", walletDesc: "Ver actividad", investments: "Inversiones", investDesc: "Seguir y analizar",
+    markets: "Mercados", marketsDesc: "Resumen del mercado", profile: "Perfil", profileDesc: "Tus datos",
+    investmentOverview: "Resumen de inversiones", portfolioValue: "Valor del portafolio", monthlyChange: "Cambio mensual",
+    activePlans: "Planes activos", recentActivity: "Actividad reciente", viewAll: "Ver todo",
+    yourWallet: "TU BILLETERA", availableBalance: "Saldo disponible", transactionHistory: "Historial de transacciones",
+    explore: "ANÁLISIS DE PORTAFOLIO", marketSnapshot: "VISTA DEL MERCADO", account: "CUENTA", logout: "Cerrar sesión",
+    home: "Inicio", depositTitle: "Dirección de depósito",
+    depositArrivalNote: "Los fondos suelen llegar en 5–10 minutos tras la confirmación de red.",
+    copyAddress: "Copiar dirección", copiedAddress: "¡Copiado!", withdrawTitle: "Retirar fondos",
+    networkLabel: "Red", addressLabel: "Dirección de billetera", amountLabel: "Monto (USD)",
+    confirmWithdraw: "Confirmar retiro", processingBtn: "Procesando...",
+    withdrawFailedTitle: "Error en el retiro", withdrawProcessingTitle: "Retiro en proceso",
+    txProcessingMsg: "Tu retiro está en proceso. Espera la confirmación de la red.",
+    txErrorMsg: "No se pudo procesar el retiro. Inténtalo más tarde.",
+    insufficientZero: "Fondos insuficientes. Tu saldo disponible es $0.00.",
+    insufficientPartial: "Fondos insuficientes. Tu saldo disponible es", invalidWithdraw: "Ingresa una dirección de billetera y un monto válidos.",
+    goToHome: "Ir al inicio", closeBtn: "Cerrar", menuDashboard: "Panel", menuInvest: "Invertir",
+    menuDeposit: "Depósito", menuWithdraw: "Retiro", menuTransfer: "Transferir dinero",
+    menuTransferHistory: "Historial de transferencias", menuInterestLog: "Registro de intereses", menuTransactions: "Transacciones",
+    menuReferrals: "Referidos", loadingAction: "Cargando...", loadingInvestment: "Cargando inversiones...",
+    transactionReceipt: "Comprobante de transacción", copyId: "Copiar ID", downloadReceipt: "Descargar comprobante",
+    done: "Listo", buy: "Comprar", sell: "Vender"
+  },
+  pt: {
+    eyebrow: "O SEU FUTURO FINANCEIRO COMEÇA AQUI", heroTitle: 'Finanças sem <span>fronteiras.</span>',
+    heroCopy: "Bem-vindo ao VELQOR. Uma forma mais simples e inteligente de acompanhar suas finanças.",
+    createAccount: "Criar conta", login: "Entrar", signupCopy: "Crie sua conta VELQOR para começar.",
+    fullName: "Nome completo", username: "Nome de usuário", alreadyHave: "Já tem uma conta?",
+    noAccount: "Ainda não tem conta?", loginCopy: "Digite seu e-mail e senha.", back: "← Voltar",
+    overview: "VISÃO GERAL DA CONTA", hello: "Olá", welcomeBack: "Bem-vindo de volta ao seu painel.",
+    totalBalance: "Saldo total", deposit: "＋ Depositar", withdraw: "↗ Sacar", quickAccess: "Acesso rápido",
+    wallet: "Carteira", walletDesc: "Ver atividade", investments: "Investimentos", investDesc: "Acompanhar e analisar",
+    markets: "Mercados", marketsDesc: "Visão do mercado", profile: "Perfil", profileDesc: "Seus dados",
+    investmentOverview: "Resumo de investimentos", portfolioValue: "Valor do portfólio", monthlyChange: "Variação mensal",
+    activePlans: "Planos ativos", recentActivity: "Atividade recente", viewAll: "Ver tudo",
+    yourWallet: "SUA CARTEIRA", availableBalance: "Saldo disponível", transactionHistory: "Histórico de transações",
+    explore: "ANÁLISE DE PORTFÓLIO", marketSnapshot: "PANORAMA DO MERCADO", account: "CONTA", logout: "Sair",
+    home: "Início", depositTitle: "Endereço de depósito",
+    depositArrivalNote: "Os fundos costumam chegar em 5–10 minutos após confirmação na rede.",
+    copyAddress: "Copiar endereço", copiedAddress: "Copiado!", withdrawTitle: "Sacar fundos",
+    networkLabel: "Rede", addressLabel: "Endereço da carteira", amountLabel: "Valor (USD)",
+    confirmWithdraw: "Confirmar saque", processingBtn: "Processando...",
+    withdrawFailedTitle: "Falha no saque", withdrawProcessingTitle: "Saque em processamento",
+    txProcessingMsg: "Seu saque está em processamento. Aguarde a confirmação da rede.",
+    txErrorMsg: "Não foi possível processar o saque. Tente novamente mais tarde.",
+    insufficientZero: "Saldo insuficiente. Seu saldo disponível é $0.00.",
+    insufficientPartial: "Saldo insuficiente. Seu saldo disponível é", invalidWithdraw: "Insira um endereço de carteira e um valor válidos.",
+    goToHome: "Ir para o início", closeBtn: "Fechar", menuDashboard: "Painel", menuInvest: "Investir",
+    menuDeposit: "Depósito", menuWithdraw: "Saque", menuTransfer: "Transferir",
+    menuTransferHistory: "Histórico de transferências", menuInterestLog: "Registro de juros", menuTransactions: "Transações",
+    menuReferrals: "Indicações", loadingAction: "Carregando...", loadingInvestment: "Carregando investimentos...",
+    transactionReceipt: "Comprovante de transação", copyId: "Copiar ID", downloadReceipt: "Baixar comprovante",
+    done: "Concluir", buy: "Comprar", sell: "Vender"
   }
 };
 
@@ -188,28 +282,52 @@ function formatTxDateTime(isoString) {
   if (!isoString) return "";
   const d = new Date(isoString);
   if (Number.isNaN(d.getTime())) return String(isoString);
-  const localeMap = { ar: "ar-EG", de: "de-DE", hu: "hu-HU", en: "en-US" };
+  const localeMap = { ar: "ar-EG", de: "de-DE", hu: "hu-HU", fr: "fr-FR", es: "es-ES", pt: "pt-BR", en: "en-US" };
   const locale = localeMap[currentLanguage] || "en-US";
   const datePart = d.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" });
   const timePart = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   return `${datePart} · ${timePart}`;
 }
 
-/* GLOBAL 3–4s TAP LOADER */
+function saveTxAddressMap(txId, fullAddress) {
+  if (!txId || !fullAddress) return;
+  try {
+    const map = JSON.parse(localStorage.getItem(TX_ADDR_STORAGE_KEY) || "{}");
+    map[String(txId)] = String(fullAddress);
+    localStorage.setItem(TX_ADDR_STORAGE_KEY, JSON.stringify(map));
+  } catch {}
+}
+
+function lookupTxAddressMap(txId) {
+  if (!txId) return "";
+  try {
+    const map = JSON.parse(localStorage.getItem(TX_ADDR_STORAGE_KEY) || "{}");
+    return map[String(txId)] ? String(map[String(txId)]) : "";
+  } catch {
+    return "";
+  }
+}
+
+/* INSTANT / SHORT TAP LOADER (<= 1s) */
 let tapLoaderTimer = null;
+let tapLoaderRaf = null;
 function triggerTapLoader(customLabel) {
   const loader = $("#velqorTapLoader");
   const labelEl = $("#velqorTapLoaderText");
   if (!loader) return;
   const t = getDict();
   if (labelEl) labelEl.textContent = customLabel || t.loadingAction || "Loading...";
+  clearTimeout(tapLoaderTimer);
+  if (tapLoaderRaf) cancelAnimationFrame(tapLoaderRaf);
+
   loader.classList.remove("hidden");
   loader.setAttribute("aria-hidden", "false");
-  clearTimeout(tapLoaderTimer);
-  tapLoaderTimer = setTimeout(() => {
-    loader.classList.add("hidden");
-    loader.setAttribute("aria-hidden", "true");
-  }, TAP_LOADER_MS);
+  tapLoaderRaf = requestAnimationFrame(() => {
+    tapLoaderTimer = setTimeout(() => {
+      loader.classList.add("hidden");
+      loader.setAttribute("aria-hidden", "true");
+    }, TAP_LOADER_MS);
+  });
 }
 
 document.addEventListener("click", e => {
@@ -438,6 +556,8 @@ const downloadReceiptBtn = $("#downloadReceiptBtn");
 
 function extractWalletAddressFromTx(tx) {
   if (tx?.wallet_address) return String(tx.wallet_address);
+  const mapped = lookupTxAddressMap(tx?.id);
+  if (mapped) return mapped;
   const desc = String(tx?.description || "");
   const match = desc.match(/\(([^)·]+)\s*·\s*([^)]+)\)/);
   return match ? match[2].trim() : "";
@@ -862,13 +982,17 @@ withdrawForm?.addEventListener("submit", async e => {
     const statusLabel = showError ? "failed" : "processing";
 
     if (currentUser?.id) {
-      const { error: txErr } = await velqorSupabase.from("transactions").insert({
+      const { data: insertedTx, error: txErr } = await velqorSupabase.from("transactions").insert({
         user_id: currentUser.id,
         type: "withdrawal",
         amount,
         status: statusLabel,
         description: `Withdrawal (${network} · ${shortAddr})`
-      });
+      }).select("id").maybeSingle();
+
+      if (!txErr && insertedTx?.id) {
+        saveTxAddressMap(insertedTx.id, address);
+      }
 
       if (!txErr && !showError) {
         const nextBalance = Number((currentBalance - amount).toFixed(2));
@@ -883,7 +1007,7 @@ withdrawForm?.addEventListener("submit", async e => {
     withdrawForm.reset();
     setWithdrawPopupState(showError ? "error" : "processing", `${showError ? t.txErrorMsg : t.txProcessingMsg} (${formatUsd(amount)} · ${network})`);
     openVqModal(withdrawErrorPopup);
-  }, 1500);
+  }, 650);
 });
 closeErrorPopup?.addEventListener("click", () => closeVqModal(withdrawErrorPopup));
 withdrawErrorPopup?.addEventListener("click", e => { if (e.target === withdrawErrorPopup) closeVqModal(withdrawErrorPopup); });
@@ -895,7 +1019,7 @@ copyAddressBtn?.addEventListener("click", async () => {
   const t = getDict(), info = DEPOSIT_ADDRESSES[selectedDepositCoin] || DEPOSIT_ADDRESSES.USDT_TRC20;
   try { await navigator.clipboard.writeText(depositAddressInput.value); } catch { depositAddressInput.select(); document.execCommand("copy"); }
   copyAddressBtn.textContent = t.copiedAddress; showToast(`${info.label} address copied!`);
-  setTimeout(() => { copyAddressBtn.textContent = t.copyAddress; }, 1500);
+  setTimeout(() => { copyAddressBtn.textContent = t.copyAddress; }, 1000);
 });
 
 /* TRANSFER */
