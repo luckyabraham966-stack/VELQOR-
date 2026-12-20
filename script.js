@@ -14,6 +14,8 @@ const DEPOSIT_ADDRESSES = {
   BTC: { badge: "BTC · Bitcoin", label: "BTC (Bitcoin)", address: "1GiUUMN2ayTsSGVvbt5ztR88xpsbxC6LpH" }
 };
 
+const TAP_LOADER_MS = 3200; // 3–4s global tap delay (adjust between 3000–4000)
+
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
@@ -34,7 +36,7 @@ let currentHoldings = { BTC: 0, BNB: 0, ETH: 0 };
 let allTransactions = [];
 let activeTxFilter = "all";
 let activeReceiptTx = null;
-let currentLanguage = localStorage.getItem("velqorLanguage") || "en";
+let currentLanguage = localStorage.getItem("velqorLanguage") || localStorage.getItem("velqor_locale") || "en";
 let investSeries = [];
 let marketPrices = [];
 let selectedDepositCoin = "USDT_TRC20";
@@ -71,7 +73,9 @@ const translations = {
     goToHome: "Go to Home", closeBtn: "Close", menuDashboard: "Dashboard", menuInvest: "Invest",
     menuDeposit: "Deposit", menuWithdraw: "Withdraw", menuTransfer: "Transfer Money",
     menuTransferHistory: "Transfer History", menuInterestLog: "Interest Log", menuTransactions: "Transactions",
-    menuReferrals: "Referral Log"
+    menuReferrals: "Referral Log", loadingAction: "Loading...", loadingInvestment: "Loading investments...",
+    transactionReceipt: "Transaction Receipt", copyId: "Copy ID", downloadReceipt: "Download Receipt",
+    done: "Done", buy: "Buy", sell: "Sell"
   },
   ar: {
     eyebrow: "مستقبلك المالي يبدأ هنا", heroTitle: 'التمويل بلا <span>حدود.</span>',
@@ -100,7 +104,71 @@ const translations = {
     goToHome: "العودة للرئيسية", closeBtn: "إغلاق", menuDashboard: "لوحة التحكم", menuInvest: "استثمار",
     menuDeposit: "إيداع", menuWithdraw: "سحب", menuTransfer: "تحويل الأموال",
     menuTransferHistory: "سجل التحويلات", menuInterestLog: "سجل العوائد", menuTransactions: "سجل المعاملات",
-    menuReferrals: "سجل الإحالات"
+    menuReferrals: "سجل الإحالات", loadingAction: "جاري التحميل...", loadingInvestment: "جاري تحميل الاستثمارات...",
+    transactionReceipt: "إيصال المعاملة", copyId: "نسخ المعرف", downloadReceipt: "تحميل الإيصال",
+    done: "تم", buy: "شراء", sell: "بيع"
+  },
+  de: {
+    eyebrow: "DEINE FINANZIELLE ZUKUNFT BEGINNT HIER", heroTitle: 'Finanzen ohne <span>Grenzen.</span>',
+    heroCopy: "Willkommen bei VELQOR. Verwalte und verfolge deine Finanzwelt intelligenter und einfacher.",
+    createAccount: "Konto erstellen", login: "Anmelden", signupCopy: "Erstelle dein VELQOR-Konto, um zu starten.",
+    fullName: "Vollständiger Name", username: "Benutzername", alreadyHave: "Hast du bereits ein Konto?",
+    noAccount: "Noch kein Konto?", loginCopy: "Gib deine E-Mail-Adresse und dein Passwort ein.", back: "← Zurück",
+    overview: "KONTOÜBERSICHT", hello: "Hallo", welcomeBack: "Willkommen zurück in deinem Dashboard.",
+    totalBalance: "Gesamtsaldo", deposit: "＋ Einzahlen", withdraw: "↗ Auszahlen", quickAccess: "Schnellzugriff",
+    wallet: "Wallet", walletDesc: "Aktivität ansehen", investments: "Investments", investDesc: "Verfolgen & analysieren",
+    markets: "Märkte", marketsDesc: "Marktübersicht", profile: "Profil", profileDesc: "Deine Daten",
+    investmentOverview: "Investment-Übersicht", portfolioValue: "Portfoliowert", monthlyChange: "Monatliche Änderung",
+    activePlans: "Aktive Pläne", recentActivity: "Letzte Aktivitäten", viewAll: "Alle anzeigen",
+    yourWallet: "DEIN WALLET", availableBalance: "Verfügbares Guthaben", transactionHistory: "Transaktionsverlauf",
+    explore: "PORTFOLIO-ANALYSE", marketSnapshot: "MARKTÜBERSICHT", account: "KONTO", logout: "Abmelden",
+    home: "Start", depositTitle: "Einzahlungsadresse",
+    depositArrivalNote: "Guthaben trifft meist innerhalb von 5–10 Minuten nach Netzwerkbestätigung ein.",
+    copyAddress: "Adresse kopieren", copiedAddress: "Kopiert!", withdrawTitle: "Guthaben auszahlen",
+    networkLabel: "Netzwerk", addressLabel: "Wallet-Adresse", amountLabel: "Betrag (USD)",
+    confirmWithdraw: "Auszahlung bestätigen", processingBtn: "Wird verarbeitet...",
+    withdrawFailedTitle: "Auszahlung fehlgeschlagen", withdrawProcessingTitle: "Auszahlung in Bearbeitung",
+    txProcessingMsg: "Deine Auszahlung wird verarbeitet. Bitte warte auf die Netzwerkbestätigung.",
+    txErrorMsg: "Auszahlung konnte nicht verarbeitet werden. Bitte versuche es später erneut.",
+    insufficientZero: "Unzureichendes Guthaben. Dein verfügbares Guthaben beträgt $0.00.",
+    insufficientPartial: "Unzureichendes Guthaben. Dein verfügbares Guthaben beträgt", invalidWithdraw: "Bitte gib eine gültige Wallet-Adresse und einen Betrag ein.",
+    goToHome: "Zur Startseite", closeBtn: "Schließen", menuDashboard: "Dashboard", menuInvest: "Investieren",
+    menuDeposit: "Einzahlen", menuWithdraw: "Auszahlen", menuTransfer: "Geld überweisen",
+    menuTransferHistory: "Überweisungsverlauf", menuInterestLog: "Zinsprotokoll", menuTransactions: "Transaktionen",
+    menuReferrals: "Empfehlungsprotokoll", loadingAction: "Wird geladen...", loadingInvestment: "Investments werden geladen...",
+    transactionReceipt: "Transaktionsbeleg", copyId: "ID kopieren", downloadReceipt: "Beleg herunterladen",
+    done: "Fertig", buy: "Kaufen", sell: "Verkaufen"
+  },
+  hu: {
+    eyebrow: "A PÉNZÜGYI JÖVŐD ITT KEZDŐDIK", heroTitle: 'Pénzügyek <span>határok nélkül.</span>',
+    heroCopy: "Üdvözlünk a VELQOR felületén. Kezeld és kövesd pénzügyeidet egyszerűbben.",
+    createAccount: "Fiók létrehozása", login: "Bejelentkezés", signupCopy: "Hozd létre VELQOR-fiókodat a kezdéshez.",
+    fullName: "Teljes név", username: "Felhasználónév", alreadyHave: "Már van fiókod?",
+    noAccount: "Nincs még fiókod?", loginCopy: "Add meg az e-mail-címedet és a jelszavadat.", back: "← Vissza",
+    overview: "FIÓK ÁTTEKINTÉS", hello: "Szia", welcomeBack: "Üdv újra a vezérlőpulton.",
+    totalBalance: "Teljes egyenleg", deposit: "＋ Befizetés", withdraw: "↗ Kiutalás", quickAccess: "Gyorselérés",
+    wallet: "Tárca", walletDesc: "Tevékenységek", investments: "Befektetések", investDesc: "Követés és elemzés",
+    markets: "Piacok", marketsDesc: "Piaci áttekintés", profile: "Profil", profileDesc: "Adataid",
+    investmentOverview: "Befektetési áttekintés", portfolioValue: "Portfólió értéke", monthlyChange: "Havi változás",
+    activePlans: "Aktív csomagok", recentActivity: "Legutóbbi tevékenység", viewAll: "Összes",
+    yourWallet: "SAJÁT TÁRCA", availableBalance: "Elérhető egyenleg", transactionHistory: "Tranzakciós előzmények",
+    explore: "PORTFÓLIÓ ELEMZÉS", marketSnapshot: "PIACI PILLANATKÉP", account: "FIÓK", logout: "Kijelentkezés",
+    home: "Főoldal", depositTitle: "Befizetési cím",
+    depositArrivalNote: "Az összeg általában 5–10 percen belül megérkezik a hálózati megerősítés után.",
+    copyAddress: "Cím másolása", copiedAddress: "Másolva!", withdrawTitle: "Pénz kiutalása",
+    networkLabel: "Hálózat", addressLabel: "Tárcacím", amountLabel: "Összeg (USD)",
+    confirmWithdraw: "Kiutalás megerősítése", processingBtn: "Feldolgozás...",
+    withdrawFailedTitle: "Kiutalás sikertelen", withdrawProcessingTitle: "Kiutalás folyamatban",
+    txProcessingMsg: "A kiutalásod feldolgozás alatt áll. Kérjük, várj a hálózati megerősítésre.",
+    txErrorMsg: "A kiutalást nem sikerült feldolgozni. Próbáld újra később.",
+    insufficientZero: "Nincs elég fedezet. Az elérhető egyenleged $0.00.",
+    insufficientPartial: "Nincs elég fedezet. Az elérhető egyenleged", invalidWithdraw: "Adj meg érvényes tárcacímet és összeget.",
+    goToHome: "Vissza a főoldalra", closeBtn: "Bezárás", menuDashboard: "Vezérlőpult", menuInvest: "Befektetés",
+    menuDeposit: "Befizetés", menuWithdraw: "Kiutalás", menuTransfer: "Pénzküldés",
+    menuTransferHistory: "Átutalási előzmények", menuInterestLog: "Kamatnapló", menuTransactions: "Tranzakciók",
+    menuReferrals: "Ajánlási napló", loadingAction: "Betöltés...", loadingInvestment: "Befektetések betöltése...",
+    transactionReceipt: "Tranzakciós nyugta", copyId: "Azonosító másolása", downloadReceipt: "Nyugta letöltése",
+    done: "Kész", buy: "Vétel", sell: "Eladás"
   }
 };
 
@@ -120,11 +188,37 @@ function formatTxDateTime(isoString) {
   if (!isoString) return "";
   const d = new Date(isoString);
   if (Number.isNaN(d.getTime())) return String(isoString);
-  const locale = currentLanguage === "ar" ? "ar-EG" : "en-US";
+  const localeMap = { ar: "ar-EG", de: "de-DE", hu: "hu-HU", en: "en-US" };
+  const locale = localeMap[currentLanguage] || "en-US";
   const datePart = d.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" });
   const timePart = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   return `${datePart} · ${timePart}`;
 }
+
+/* GLOBAL 3–4s TAP LOADER */
+let tapLoaderTimer = null;
+function triggerTapLoader(customLabel) {
+  const loader = $("#velqorTapLoader");
+  const labelEl = $("#velqorTapLoaderText");
+  if (!loader) return;
+  const t = getDict();
+  if (labelEl) labelEl.textContent = customLabel || t.loadingAction || "Loading...";
+  loader.classList.remove("hidden");
+  loader.setAttribute("aria-hidden", "false");
+  clearTimeout(tapLoaderTimer);
+  tapLoaderTimer = setTimeout(() => {
+    loader.classList.add("hidden");
+    loader.setAttribute("aria-hidden", "true");
+  }, TAP_LOADER_MS);
+}
+
+document.addEventListener("click", e => {
+  const target = e.target.closest("button, .sidebar-link, .nav-item, .quick-card");
+  if (!target) return;
+  if (target.hasAttribute("data-no-loader") || target.closest("select")) return;
+  const isInvest = target.dataset.page === "invest" || target.id === "investSubmenu";
+  triggerTapLoader(isInvest ? getDict().loadingInvestment : getDict().loadingAction);
+}, true);
 
 function renderLineChart(canvas, context, series) {
   if (!canvas || !context || !series || series.length < 2) return;
@@ -295,6 +389,14 @@ $$(".live-interval-btn").forEach(btn => btn.addEventListener("click", () => {
   loadLiveMarketBars();
 }));
 
+/* PRESET LOT SIZE SELECTOR */
+$("#lotSizePresets")?.addEventListener("click", e => {
+  const btn = e.target.closest(".lot-preset-btn");
+  if (!btn) return;
+  $$("#lotSizePresets .lot-preset-btn").forEach(b => b.classList.toggle("active", b === btn));
+  if ($("#tradeLotInput")) $("#tradeLotInput").value = btn.dataset.lot || "0.01";
+});
+
 /* SIDEBAR & NAVIGATION */
 const sidebarDrawer = $("#sidebarDrawer"), sidebarBackdrop = $("#sidebarBackdrop"), openSidebarBtn = $("#openSidebarBtn");
 const openSidebar = () => { sidebarDrawer?.classList.add("open"); sidebarDrawer?.setAttribute("aria-hidden", "false"); sidebarBackdrop?.classList.remove("hidden"); openSidebarBtn?.setAttribute("aria-expanded", "true"); };
@@ -327,11 +429,19 @@ function showToast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
 }
 
-/* RECEIPT SLIP MODAL */
+/* RECEIPT SLIP MODAL + WALLET ADDRESS + DOWNLOAD */
 const txReceiptModal = $("#txReceiptModal");
 const closeReceiptModalBtn = $("#closeReceiptModal");
 const doneReceiptBtn = $("#doneReceiptBtn");
 const copyReceiptIdBtn = $("#copyReceiptIdBtn");
+const downloadReceiptBtn = $("#downloadReceiptBtn");
+
+function extractWalletAddressFromTx(tx) {
+  if (tx?.wallet_address) return String(tx.wallet_address);
+  const desc = String(tx?.description || "");
+  const match = desc.match(/\(([^)·]+)\s*·\s*([^)]+)\)/);
+  return match ? match[2].trim() : "";
+}
 
 function closeReceiptModal() {
   if (!txReceiptModal) return;
@@ -344,6 +454,7 @@ function openReceiptModal(tx) {
   if (!txReceiptModal || !tx) return;
   activeReceiptTx = tx;
   const isCredit = tx.type === "deposit" || tx.type === "reward" || tx.type === "referral_bonus" || tx.type === "interest" || tx.type === "trade_sell";
+  const walletAddr = extractWalletAddressFromTx(tx);
   const body = $("#receiptBody");
   if (body) {
     body.innerHTML = `
@@ -352,6 +463,7 @@ function openReceiptModal(tx) {
       <div class="receipt-row"><span>Amount</span><strong class="${isCredit ? "positive" : ""}">${isCredit ? "+" : "-"}${escapeHtml(formatUsd(tx.amount))}</strong></div>
       <div class="receipt-row"><span>Date &amp; Time</span><strong>${escapeHtml(formatTxDateTime(tx.created_at) || "-")}</strong></div>
       <div class="receipt-row"><span>Description</span><strong>${escapeHtml(tx.description || "-")}</strong></div>
+      ${walletAddr ? `<div class="receipt-row"><span>Wallet Address</span><code>${escapeHtml(walletAddr)}</code></div>` : ""}
       <div class="receipt-row"><span>Reference ID</span><code>${escapeHtml(tx.id || "-")}</code></div>
     `;
   }
@@ -362,6 +474,7 @@ function openReceiptModal(tx) {
 closeReceiptModalBtn?.addEventListener("click", closeReceiptModal);
 doneReceiptBtn?.addEventListener("click", closeReceiptModal);
 txReceiptModal?.addEventListener("click", e => { if (e.target === txReceiptModal) closeReceiptModal(); });
+
 copyReceiptIdBtn?.addEventListener("click", async () => {
   const id = activeReceiptTx?.id;
   if (!id) return;
@@ -375,6 +488,24 @@ copyReceiptIdBtn?.addEventListener("click", async () => {
     document.body.removeChild(temp);
   }
   showToast("Reference ID copied!");
+});
+
+downloadReceiptBtn?.addEventListener("click", () => {
+  const body = $("#receiptBody");
+  const content = body ? body.innerHTML : "";
+  const dir = document.documentElement.dir || "ltr";
+  const lang = document.documentElement.lang || "en";
+  const html = `<!DOCTYPE html><html lang="${escapeHtml(lang)}" dir="${escapeHtml(dir)}"><head><meta charset="utf-8"><title>VELQOR Receipt</title><style>body{font-family:system-ui,sans-serif;background:#0b1424;color:#f3f7fa;padding:24px}.card{max-width:480px;margin:0 auto;background:#111e30;padding:22px;border-radius:14px;border:1px solid rgba(255,255,255,0.1)}.receipt-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.09);font-size:13px}.receipt-row span{color:#91a1b5}code{font-family:monospace;word-break:break-all}</style></head><body><div class="card"><h2>VELQOR Transaction Receipt</h2>${content}</div></body></html>`;
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `velqor-receipt-${activeReceiptTx?.id || Date.now()}.html`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast("Receipt downloaded!");
 });
 
 document.addEventListener("keydown", e => {
@@ -395,6 +526,7 @@ function syncTradePanel() {
 
 async function executeTrade(side) {
   const msgEl = $("#tradeStatusMsg"), amount = parseFloat($("#tradeAmountInput")?.value), asset = getActiveAssetCode();
+  const lotSize = ($("#tradeLotInput")?.value || "0.01").trim();
   if (!currentUser) { if (msgEl) msgEl.textContent = "Please log in first."; return; }
   if (!amount || amount <= 0) { if (msgEl) msgEl.textContent = "Enter a valid USD amount."; return; }
 
@@ -418,12 +550,12 @@ async function executeTrade(side) {
 
   await velqorSupabase.from("transactions").insert({
     user_id: currentUser.id, type: side === "buy" ? "trade_buy" : "trade_sell",
-    amount, status: "completed", description: `${side === "buy" ? "Bought" : "Sold"} ${asset} (${formatUsd(amount)})`
+    amount, status: "completed", description: `${side === "buy" ? "Bought" : "Sold"} ${asset} (${lotSize} Lot · ${formatUsd(amount)})`
   });
 
   currentBalance = nextBalance; currentHoldings = nextHoldings;
   $("#tradeAmountInput").value = "";
-  if (msgEl) msgEl.textContent = `${side === "buy" ? "Bought" : "Sold"} ${formatUsd(amount)} of ${asset}.`;
+  if (msgEl) msgEl.textContent = `${side === "buy" ? "Bought" : "Sold"} ${lotSize} Lot (${formatUsd(amount)}) of ${asset}.`;
   showToast(`${side === "buy" ? "Buy" : "Sell"} completed.`);
   await loadUserWalletAndTransactions(currentUser.id);
 }
@@ -650,6 +782,7 @@ function applyLanguage(lang) {
   $$("[data-i18n]").forEach(el => { if (dict[el.dataset.i18n] !== undefined) el.innerHTML = dict[el.dataset.i18n]; });
   $$("[data-language]").forEach(s => { s.value = lang; });
   localStorage.setItem("velqorLanguage", lang);
+  localStorage.setItem("velqor_locale", lang);
   renderTransactions($("#homeActivityList"), allTransactions.slice(0, 4));
   applyTransactionFilter(activeTxFilter);
 }
