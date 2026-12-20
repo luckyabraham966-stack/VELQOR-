@@ -6,9 +6,65 @@
   <meta name="theme-color" content="#0b1424">
   <title>VELQOR — Finance Without Boundaries</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Global 3–4s tap-loader overlay (safe standalone fallback until moved to styles.css) */
+    .velqor-tap-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: rgba(11, 20, 36, 0.86);
+      backdrop-filter: blur(6px);
+      color: #f8fafc;
+      font-family: inherit;
+    }
+    .velqor-tap-loader.hidden {
+      display: none;
+    }
+    .velqor-spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid rgba(255, 255, 255, 0.18);
+      border-top-color: #22c55e;
+      border-radius: 50%;
+      animation: velqorSpin 0.85s linear infinite;
+    }
+    @keyframes velqorSpin {
+      to { transform: rotate(360deg); }
+    }
+    .lot-presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+    .lot-preset-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .lot-preset-btn.active {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.16);
+    }
+  </style>
 </head>
 <body>
 <div id="app">
+
+  <!-- GLOBAL TAP LOADING OVERLAY (3–4s configurable) -->
+  <div id="velqorTapLoader" class="velqor-tap-loader hidden" role="status" aria-live="polite" aria-hidden="true">
+    <div class="velqor-spinner"></div>
+    <p id="velqorTapLoaderText" data-i18n="loadingAction">Processing...</p>
+  </div>
 
   <!-- WELCOME -->
   <section id="welcomePage" class="screen welcome-screen">
@@ -19,11 +75,13 @@
         <button class="tool-button" data-theme-toggle type="button">☀️ Light</button>
 
         <select data-language aria-label="Choose language">
-          <option value="en">EN</option>
-          <option value="fr">FR</option>
-          <option value="es">ES</option>
-          <option value="pt">PT</option>
-          <option value="ar">AR</option>
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+          <option value="de">Deutsch</option>
+          <option value="hu">Magyar</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
         </select>
       </div>
     </header>
@@ -132,11 +190,13 @@
         <button class="tool-button" data-theme-toggle type="button">☀️ Light</button>
 
         <select data-language aria-label="Choose language">
-          <option value="en">EN</option>
-          <option value="fr">FR</option>
-          <option value="es">ES</option>
-          <option value="pt">PT</option>
-          <option value="ar">AR</option>
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+          <option value="de">Deutsch</option>
+          <option value="hu">Magyar</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
         </select>
       </div>
     </header>
@@ -146,7 +206,7 @@
     <aside id="sidebarDrawer" class="sidebar-drawer" aria-label="Sidebar navigation" aria-hidden="true">
       <div class="sidebar-top">
         <a class="brand" href="#" data-page="home">VEL<span>QOR</span></a>
-        <button id="closeSidebarBtn" class="modal-close" type="button" aria-label="Close menu">✕</button>
+        <button id="closeSidebarBtn" class="modal-close" data-no-loader type="button" aria-label="Close menu">✕</button>
       </div>
 
       <div class="sidebar-user">
@@ -399,10 +459,19 @@
               <small class="subtle">Available: <strong id="tradeAvailableBalance">$0.00</strong></small>
               <small class="subtle">Held (<span id="tradeAssetLabel">BTC</span>): <strong id="tradeHeldAmount">$0.00</strong></small>
             </div>
+
+            <div class="lot-presets" id="lotSizePresets" role="group" aria-label="Preset lot sizes">
+              <button class="lot-preset-btn active" type="button" data-lot="0.01">0.01 Lot</button>
+              <button class="lot-preset-btn" type="button" data-lot="0.10">0.10 Lot</button>
+              <button class="lot-preset-btn" type="button" data-lot="0.50">0.50 Lot</button>
+              <button class="lot-preset-btn" type="button" data-lot="1.00">1.00 Lot</button>
+            </div>
+
             <div class="trade-inputs">
+              <input id="tradeLotInput" type="text" readonly value="0.01" aria-label="Selected lot size">
               <input id="tradeAmountInput" type="number" min="1" step="0.01" placeholder="Amount (USD)">
-              <button id="buyAssetBtn" class="button primary" type="button">Buy</button>
-              <button id="sellAssetBtn" class="button secondary" type="button">Sell</button>
+              <button id="buyAssetBtn" class="button primary" type="button" data-i18n="buy">Buy</button>
+              <button id="sellAssetBtn" class="button secondary" type="button" data-i18n="sell">Sell</button>
             </div>
             <small class="subtle" id="tradeStatusMsg"></small>
           </div>
@@ -526,7 +595,7 @@
           <label for="referralLinkInput">Your Referral Link</label>
           <div class="referral-copy-row">
             <input id="referralLinkInput" class="address-input" type="text" readonly value="">
-            <button id="copyReferralBtn" class="button primary" type="button">Copy</button>
+            <button id="copyReferralBtn" class="button primary" data-no-loader type="button">Copy</button>
           </div>
           <small class="subtle">Earn a referral bonus when your invited friend signs up and completes their first approved deposit.</small>
         </div>
@@ -594,7 +663,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <span class="pill-badge" id="depositNetworkBadge">USDT · TRC20</span>
-        <button id="closeDepositModal" class="modal-close" type="button" aria-label="Close">✕</button>
+        <button id="closeDepositModal" class="modal-close" data-no-loader type="button" aria-label="Close">✕</button>
       </div>
 
       <h3 id="depositTitle" data-i18n="depositTitle">Deposit Address</h3>
@@ -610,7 +679,7 @@
 
       <small class="subtle deposit-note" data-i18n="depositArrivalNote">Funds usually arrive within 5–10 minutes after network confirmation.</small>
 
-      <button id="copyAddressBtn" class="button primary full" type="button" data-i18n="copyAddress">Copy Address</button>
+      <button id="copyAddressBtn" class="button primary full" data-no-loader type="button" data-i18n="copyAddress">Copy Address</button>
 
       <div class="deposit-confirm-box">
         <label for="depositAmountInput">Amount Sent (USD)</label>
@@ -630,7 +699,7 @@
     <div class="vq-modal-card">
       <div class="vq-modal-header">
         <h3 data-i18n="withdrawTitle">Withdraw Funds</h3>
-        <button id="closeWithdrawModal" class="vq-close-btn" type="button" aria-label="Close">&times;</button>
+        <button id="closeWithdrawModal" class="vq-close-btn" data-no-loader type="button" aria-label="Close">&times;</button>
       </div>
 
       <form id="withdrawForm">
@@ -667,7 +736,7 @@
       <p id="withdrawErrorText">Unable to process withdrawal at this time. Please verify your account status or try again later.</p>
       <div class="vq-status-actions">
         <button id="withdrawGoHomeBtn" class="vq-submit-btn" type="button" data-i18n="goToHome">Go to Home</button>
-        <button id="closeErrorPopup" class="vq-submit-btn vq-error-btn" type="button" data-i18n="closeBtn">Close</button>
+        <button id="closeErrorPopup" class="vq-submit-btn vq-error-btn" data-no-loader type="button" data-i18n="closeBtn">Close</button>
       </div>
     </div>
   </div>
@@ -676,13 +745,14 @@
   <div id="txReceiptModal" class="vq-modal hidden" aria-hidden="true">
     <div class="vq-modal-card" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
       <div class="vq-modal-head">
-        <h3 id="receiptTitle">Transaction Receipt</h3>
-        <button id="closeReceiptModal" class="icon-btn" type="button" aria-label="Close">✕</button>
+        <h3 id="receiptTitle" data-i18n="transactionReceipt">Transaction Receipt</h3>
+        <button id="closeReceiptModal" class="icon-btn" data-no-loader type="button" aria-label="Close">✕</button>
       </div>
       <div id="receiptBody" class="receipt-slip"></div>
       <div class="vq-modal-actions">
-        <button id="copyReceiptIdBtn" class="btn secondary" type="button">Copy ID</button>
-        <button id="doneReceiptBtn" class="btn primary" type="button">Done</button>
+        <button id="copyReceiptIdBtn" class="btn secondary" data-no-loader type="button" data-i18n="copyId">Copy ID</button>
+        <button id="downloadReceiptBtn" class="btn secondary" data-no-loader type="button" data-i18n="downloadReceipt">Download Receipt</button>
+        <button id="doneReceiptBtn" class="btn primary" data-no-loader type="button" data-i18n="done">Done</button>
       </div>
     </div>
   </div>
@@ -693,6 +763,87 @@
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // Minimal inline wiring for RTL/locale sync, tap-loader (3.2s), preset lot sizes, and receipt download
+  (function () {
+    const TAP_LOADER_MS = 3200; // Adjust between 3000–4000ms
+    const loader = document.getElementById("velqorTapLoader");
+    const loaderText = document.getElementById("velqorTapLoaderText");
+    let loaderTimer = null;
+
+    function syncLanguageSelects(lang) {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll("select[data-language]").forEach((sel) => {
+        if (sel.value !== lang) sel.value = lang;
+      });
+    }
+
+    document.querySelectorAll("select[data-language]").forEach((sel) => {
+      sel.addEventListener("change", (e) => {
+        const lang = e.target.value || "en";
+        localStorage.setItem("velqor_locale", lang);
+        syncLanguageSelects(lang);
+      });
+    });
+
+    const savedLocale = localStorage.getItem("velqor_locale");
+    if (savedLocale) syncLanguageSelects(savedLocale);
+
+    function triggerTapLoader(label) {
+      if (!loader) return;
+      if (loaderText && label) loaderText.textContent = label;
+      loader.classList.remove("hidden");
+      loader.setAttribute("aria-hidden", "false");
+      clearTimeout(loaderTimer);
+      loaderTimer = setTimeout(() => {
+        loader.classList.add("hidden");
+        loader.setAttribute("aria-hidden", "true");
+      }, TAP_LOADER_MS);
+    }
+
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest("button, .sidebar-link, .nav-item, .quick-card");
+      if (!target) return;
+      if (target.hasAttribute("data-no-loader") || target.closest("select")) return;
+      const isInvest = target.dataset.page === "invest" || target.id === "investSubmenu";
+      triggerTapLoader(isInvest ? "Loading investments..." : "Loading...");
+    }, true);
+
+    // Preset lot sizes (raw selection, no forced-loss math)
+    const lotGroup = document.getElementById("lotSizePresets");
+    const lotInput = document.getElementById("tradeLotInput");
+    if (lotGroup && lotInput) {
+      lotGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".lot-preset-btn");
+        if (!btn) return;
+        lotGroup.querySelectorAll(".lot-preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        lotInput.value = btn.dataset.lot || "0.01";
+      });
+    }
+
+    // Download receipt as standalone HTML file
+    const downloadBtn = document.getElementById("downloadReceiptBtn");
+    if (downloadBtn) {
+      downloadBtn.addEventListener("click", () => {
+        const body = document.getElementById("receiptBody");
+        const content = body ? body.innerHTML : "";
+        const dir = document.documentElement.dir || "ltr";
+        const html = `<!DOCTYPE html><html lang="${document.documentElement.lang || "en"}" dir="${dir}"><head><meta charset="utf-8"><title>VELQOR Receipt</title><style>body{font-family:system-ui,sans-serif;background:#0b1424;color:#f8fafc;padding:24px}.card{max-width:480px;margin:0 auto;background:#111c33;padding:20px;border-radius:12px}</style></head><body><div class="card"><h2>VELQOR Transaction Receipt</h2>${content}</div></body></html>`;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `velqor-receipt-${Date.now()}.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+    }
+  })();
+</script>
 <script src="script.js"></script>
 </body>
 </html>
