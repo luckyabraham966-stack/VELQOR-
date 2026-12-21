@@ -682,10 +682,14 @@
       <button id="copyAddressBtn" class="button primary full" data-no-loader type="button" data-i18n="copyAddress">Copy Address</button>
 
       <div class="deposit-confirm-box">
-        <label for="depositAmountInput">Amount Sent (USD)</label>
-        <input id="depositAmountInput" type="number" min="1" step="0.01" placeholder="e.g. 100">
+        <label for="depositAmountInput">Amount (NGN for Card / USD for Crypto)</label>
+        <input id="depositAmountInput" type="number" min="1" step="0.01" placeholder="e.g. 5000">
 
-        <label for="depositTxidInput">Transaction Hash / TXID (Optional)</label>
+        <button id="payWithCardBtn" class="button primary full" data-no-loader type="button" style="margin-top: 8px;">
+          💳 Pay with Card (Test Mode)
+        </button>
+
+        <label for="depositTxidInput" style="margin-top: 10px;">Transaction Hash / TXID (Optional)</label>
         <input id="depositTxidInput" type="text" maxlength="140" placeholder="Paste TXID or note">
 
         <button id="confirmDepositBtn" class="button secondary full" type="button">I've Sent Payment</button>
@@ -763,8 +767,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://js.paystack.co/v1/inline.js"></script>
 <script>
-  // Minimal inline wiring for RTL/locale sync, tap-loader (3.2s), preset lot sizes, and receipt download
+  // Minimal inline wiring for RTL/locale sync, tap-loader (3.2s), preset lot sizes, receipt download, and Paystack test card checkout
   (function () {
     const TAP_LOADER_MS = 3200; // Adjust between 3000–4000ms
     const loader = document.getElementById("velqorTapLoader");
@@ -820,6 +825,64 @@
         lotGroup.querySelectorAll(".lot-preset-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         lotInput.value = btn.dataset.lot || "0.01";
+      });
+    }
+
+    // Paystack Test Mode Card Checkout
+    const PAYSTACK_PUBLIC_KEY = "pk_test_030a15f7f38c183c9fef79db8fc2fcce76a2eac9";
+    const payCardBtn = document.getElementById("payWithCardBtn");
+    if (payCardBtn) {
+      payCardBtn.addEventListener("click", async () => {
+        const statusEl = document.getElementById("depositStatusMsg");
+        const amountInput = document.getElementById("depositAmountInput");
+        const amountNaira = Number(amountInput?.value);
+
+        if (!amountNaira || amountNaira < 100) {
+          if (statusEl) statusEl.textContent = "Enter at least ₦100 to test card checkout.";
+          return;
+        }
+
+        if (typeof PaystackPop === "undefined") {
+          if (statusEl) statusEl.textContent = "Paystack script did not load. Check your connection.";
+          return;
+        }
+
+        // Try pulling logged-in user info from Supabase if available, with safe fallbacks
+        let userEmail = document.getElementById("sidebarEmail")?.textContent?.trim() || "test@velqor.com";
+        let userId = "";
+
+        try {
+          if (window.supabaseClient?.auth?.getUser) {
+            const { data } = await window.supabaseClient.auth.getUser();
+            if (data?.user?.email) userEmail = data.user.email;
+            if (data?.user?.id) userId = data.user.id;
+          }
+        } catch (_) {}
+
+        const ref = `VELQOR-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+
+        const handler = PaystackPop.setup({
+          key: PAYSTACK_PUBLIC_KEY,
+          email: userEmail,
+          amount: Math.round(amountNaira * 100), // kobo
+          currency: "NGN",
+          ref: ref,
+          metadata: {
+            custom_fields: [
+              { display_name: "User ID", variable_name: "user_id", value: userId }
+            ]
+          },
+          callback: function (response) {
+            if (statusEl) {
+              statusEl.textContent = `Test payment succeeded! Ref: ${response.reference}. Webhook will credit wallet.`;
+            }
+          },
+          onClose: function () {
+            if (statusEl) statusEl.textContent = "Card checkout closed.";
+          }
+        });
+
+        handler.openIframe();
       });
     }
 
