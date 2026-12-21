@@ -55,6 +55,30 @@
       border-color: #22c55e;
       background: rgba(34, 197, 94, 0.16);
     }
+    .deposit-country-box {
+      margin: 12px 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .deposit-country-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #0b1424;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      margin-top: 6px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    .deposit-country-note {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin: 0;
+    }
   </style>
 </head>
 <body>
@@ -681,13 +705,31 @@
 
       <button id="copyAddressBtn" class="button primary full" data-no-loader type="button" data-i18n="copyAddress">Copy Address</button>
 
-      <div class="deposit-confirm-box">
-        <label for="depositAmountInput">Amount (NGN for Card / USD for Crypto)</label>
-        <input id="depositAmountInput" type="number" min="1" step="0.01" placeholder="e.g. 5000">
+      <!-- Multi-country Crypto / P2P / Manual Deposit Selector -->
+      <div class="deposit-country-box">
+        <label for="depositCountrySelect">Country / Payment Method</label>
+        <select id="depositCountrySelect" class="deposit-country-select">
+          <option value="crypto">🌍 Global (USDT / Crypto)</option>
+          <option value="de">🇩🇪 Germany (EUR → USDT / SEPA)</option>
+          <option value="eg">🇪🇬 Egypt (EGP → USDT / InstaPay)</option>
+          <option value="lb">🇱🇧 Lebanon (USD / Whish → USDT)</option>
+          <option value="ly">🇱🇾 Libya (LYD → USDT / Local Transfer)</option>
+          <option value="ps">🇵🇸 Palestine (ILS/USD → USDT)</option>
+        </select>
+        <p id="depositCountryInstructions" class="deposit-country-note">
+          Send <strong>USDT (TRC20)</strong> directly to the address above, paste your TXID, and tap <strong>I've Sent Payment</strong>.
+        </p>
+      </div>
 
+      <div class="deposit-confirm-box">
+        <label for="depositAmountInput">Amount (USD for Crypto)</label>
+        <input id="depositAmountInput" type="number" min="1" step="0.01" placeholder="e.g. 50">
+
+        <!-- Temporarily hidden until Paystack Live Mode / BVN compliance is complete
         <button id="payWithCardBtn" class="button primary full" data-no-loader type="button" style="margin-top: 8px;">
           💳 Pay with Card
         </button>
+        -->
 
         <label for="depositTxidInput" style="margin-top: 10px;">Transaction Hash / TXID (Optional)</label>
         <input id="depositTxidInput" type="text" maxlength="140" placeholder="Paste TXID or note">
@@ -769,7 +811,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://js.paystack.co/v1/inline.js"></script>
 <script>
-  // Minimal inline wiring for RTL/locale sync, tap-loader (3.2s), preset lot sizes, receipt download, and Paystack test card checkout
+  // Minimal inline wiring for RTL/locale sync, tap-loader (3.2s), preset lot sizes, multi-country deposit notes, receipt download, and saved Paystack card checkout
   (function () {
     const TAP_LOADER_MS = 3200; // Adjust between 3000–4000ms
     const loader = document.getElementById("velqorTapLoader");
@@ -828,7 +870,28 @@
       });
     }
 
-    // Paystack Test Mode Card Checkout
+    // Multi-country deposit method instructions
+    const DEPOSIT_COUNTRY_NOTES = {
+      crypto: "Send <strong>USDT (TRC20)</strong> directly to the address above, paste your TXID, and tap <strong>I've Sent Payment</strong>.",
+      de: "<strong>Germany (EUR):</strong> Use <strong>SEPA transfer, card, or P2P</strong> on an exchange (e.g., Kraken, Coinbase, Binance, or Bybit) to buy <strong>USDT (TRC20)</strong> and send it to the address above. Paste your TXID and tap <strong>I've Sent Payment</strong>.",
+      eg: "<strong>Egypt (EGP):</strong> Use <strong>InstaPay, Vodafone Cash, or local bank transfer</strong> on P2P to buy <strong>USDT (TRC20)</strong> and send it to the address above. Paste your TXID and tap <strong>I've Sent Payment</strong>.",
+      lb: "<strong>Lebanon (USD/LBP):</strong> Use <strong>Whish Money, OMT</strong>, or a local exchanger to buy <strong>USDT (TRC20)</strong> and send it to the address above. Paste your TXID and tap <strong>I've Sent Payment</strong>.",
+      ly: "<strong>Libya (LYD):</strong> Use <strong>local bank transfer, Sadad, or MobiCash</strong> via P2P/exchanger to buy <strong>USDT (TRC20)</strong> and send it to the address above. Paste your TXID and tap <strong>I've Sent Payment</strong>.",
+      ps: "<strong>Palestine (ILS/USD):</strong> Use a local exchange office or P2P to buy <strong>USDT (TRC20)</strong> and send it to the address above. Paste your TXID and tap <strong>I've Sent Payment</strong>."
+    };
+
+    const countrySelect = document.getElementById("depositCountrySelect");
+    const countryInstructions = document.getElementById("depositCountryInstructions");
+    if (countrySelect && countryInstructions) {
+      const syncCountryNote = () => {
+        const key = countrySelect.value || "crypto";
+        countryInstructions.innerHTML = DEPOSIT_COUNTRY_NOTES[key] || DEPOSIT_COUNTRY_NOTES.crypto;
+      };
+      countrySelect.addEventListener("change", syncCountryNote);
+      syncCountryNote();
+    }
+
+    // Paystack Card Checkout (kept saved in code while UI button is commented out until BVN/compliance is ready)
     const PAYSTACK_PUBLIC_KEY = "pk_test_030a15f7f38c183c9fef79db8fc2fcce76a2eac9";
     const payCardBtn = document.getElementById("payWithCardBtn");
     if (payCardBtn) {
@@ -838,7 +901,7 @@
         const amountNaira = Number(amountInput?.value);
 
         if (!amountNaira || amountNaira < 100) {
-          if (statusEl) statusEl.textContent = "Enter at least ₦100 to test card checkout.";
+          if (statusEl) statusEl.textContent = "Minimum deposit is ₦100 for card checkout.";
           return;
         }
 
@@ -874,7 +937,7 @@
           },
           callback: function (response) {
             if (statusEl) {
-              statusEl.textContent = `Test payment succeeded! Ref: ${response.reference}. Webhook will credit wallet.`;
+              statusEl.textContent = `Payment succeeded! Ref: ${response.reference}. Webhook will credit wallet.`;
             }
           },
           onClose: function () {
