@@ -8,10 +8,19 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ci8WFq8gwBvr0n4XzP-gVA_tJE_XNnU
 const velqorSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const DEPOSIT_ADDRESSES = {
-  USDT_TRC20: { badge: "USDT · TRC20", label: "USDT TRC20", address: "TRLtHjALGTaUS8UPn9cgxFg2mNaGgdLhvZ" },
-  BNB_BEP20: { badge: "BNB · BEP20", label: "BNB BEP20", address: "0x1c0bb3f9169ae256df7ef98124d62a14dbd86473" },
-  USDC_BEP20: { badge: "USDC · BEP20", label: "USDC BEP20", address: "0x1c0bb3f9169ae256df7ef98124d62a14dbd86473" },
+  USDT_TRC20: { badge: "USDT · TRC20", label: "USDT (TRC20)", address: "TRLtHjALGTaUS8UPn9cgxFg2mNaGgdLhvZ" },
+  BNB_BEP20: { badge: "BNB · BEP20", label: "BNB (BEP20)", address: "0x1c0bb3f9169ae256df7ef98124d62a14dbd86473" },
+  USDC_BEP20: { badge: "USDC · BEP20", label: "USDC (BEP20)", address: "0x1c0bb3f9169ae256df7ef98124d62a14dbd86473" },
   BTC: { badge: "BTC · Bitcoin", label: "BTC (Bitcoin)", address: "1GiUUMN2ayTsSGVvbt5ztR88xpsbxC6LpH" }
+};
+
+const DEPOSIT_COUNTRY_META = {
+  crypto: { flag: "🌍", name: "Global" },
+  de: { flag: "🇩🇪", name: "Germany" },
+  eg: { flag: "🇪🇬", name: "Egypt" },
+  lb: { flag: "🇱🇧", name: "Lebanon" },
+  ly: { flag: "🇱🇾", name: "Libya" },
+  ps: { flag: "🇵🇸", name: "Palestine" }
 };
 
 const TAP_LOADER_MS = 650; // Fast tap-loader duration (<= 1s)
@@ -41,6 +50,7 @@ let currentLanguage = localStorage.getItem("velqorLanguage") || localStorage.get
 let investSeries = [];
 let marketPrices = [];
 let selectedDepositCoin = "USDT_TRC20";
+let selectedDepositCountry = localStorage.getItem("velqorDepositCountry") || "crypto";
 
 const urlRef = new URLSearchParams(window.location.search).get("ref");
 if (urlRef) localStorage.setItem("velqorRef", urlRef.trim());
@@ -76,7 +86,25 @@ const translations = {
     menuTransferHistory: "Transfer History", menuInterestLog: "Interest Log", menuTransactions: "Transactions",
     menuReferrals: "Referral Log", loadingAction: "Loading...", loadingInvestment: "Loading investments...",
     transactionReceipt: "Transaction Receipt", copyId: "Copy ID", downloadReceipt: "Download Receipt",
-    done: "Done", buy: "Buy", sell: "Sell"
+    done: "Done", buy: "Buy", sell: "Sell",
+    depositCountryLabel: "Country / Payment Method",
+    depositAmountLabel: "Amount (USD for Crypto)",
+    depositAmountPlaceholder: "e.g. 50",
+    depositTxidLabel: "Transaction Hash / TXID (Optional)",
+    depositTxidPlaceholder: "Paste TXID or note",
+    confirmDepositBtn: "I've Sent Payment",
+    countryOptCrypto: "🌍 Global (USDT / Crypto)",
+    countryOptDe: "🇩🇪 Germany (EUR → USDT / SEPA)",
+    countryOptEg: "🇪🇬 Egypt (EGP → USDT / InstaPay)",
+    countryOptLb: "🇱🇧 Lebanon (USD / Whish → USDT)",
+    countryOptLy: "🇱🇾 Libya (LYD → USDT / Local Transfer)",
+    countryOptPs: "🇵🇸 Palestine (ILS/USD → USDT)",
+    depositNoteCrypto: "Send <strong>{coin}</strong> directly to the address above, paste your TXID, and tap <strong>I've Sent Payment</strong>.",
+    depositNoteDe: "<strong>Germany (EUR):</strong> Use <strong>SEPA transfer, card, or P2P</strong> on an exchange (e.g., Kraken, Coinbase, Binance, or Bybit) to buy <strong>{coin}</strong> and send it to the address above. Paste your TXID and tap <strong>I've Sent Payment</strong>.",
+    depositNoteEg: "<strong>Egypt (EGP):</strong> Use <strong>InstaPay, Vodafone Cash, or local bank transfer</strong> on P2P to buy <strong>{coin}</strong> and send it to the address above. Paste your TXID and tap <strong>I've Sent Payment</strong>.",
+    depositNoteLb: "<strong>Lebanon (USD/LBP):</strong> Use <strong>Whish Money, OMT</strong>, or a local exchanger to buy <strong>{coin}</strong> and send it to the address above. Paste your TXID and tap <strong>I've Sent Payment</strong>.",
+    depositNoteLy: "<strong>Libya (LYD):</strong> Use <strong>local bank transfer, Sadad, or MobiCash</strong> via P2P/exchanger to buy <strong>{coin}</strong> and send it to the address above. Paste your TXID and tap <strong>I've Sent Payment</strong>.",
+    depositNotePs: "<strong>Palestine (ILS/USD):</strong> Use a local exchange office or P2P to buy <strong>{coin}</strong> and send it to the address above. Paste your TXID and tap <strong>I've Sent Payment</strong>."
   },
   ar: {
     eyebrow: "مستقبلك المالي يبدأ هنا", heroTitle: 'التمويل بلا <span>حدود.</span>',
@@ -107,7 +135,25 @@ const translations = {
     menuTransferHistory: "سجل التحويلات", menuInterestLog: "سجل العوائد", menuTransactions: "سجل المعاملات",
     menuReferrals: "سجل الإحالات", loadingAction: "جاري التحميل...", loadingInvestment: "جاري تحميل الاستثمارات...",
     transactionReceipt: "إيصال المعاملة", copyId: "نسخ المعرف", downloadReceipt: "تحميل الإيصال",
-    done: "تم", buy: "شراء", sell: "بيع"
+    done: "تم", buy: "شراء", sell: "بيع",
+    depositCountryLabel: "الدولة / وسيلة الدفع",
+    depositAmountLabel: "المبلغ (USD للعملات الرقمية)",
+    depositAmountPlaceholder: "مثال: 50",
+    depositTxidLabel: "معرّف المعاملة / TXID (اختياري)",
+    depositTxidPlaceholder: "الصق TXID أو ملاحظة",
+    confirmDepositBtn: "لقد أرسلت الدفعة",
+    countryOptCrypto: "🌍 عالمي (USDT / عملات رقمية)",
+    countryOptDe: "🇩🇪 ألمانيا (EUR ← USDT / SEPA)",
+    countryOptEg: "🇪🇬 مصر (EGP ← USDT / InstaPay)",
+    countryOptLb: "🇱🇧 لبنان (USD / Whish ← USDT)",
+    countryOptLy: "🇱🇾 ليبيا (LYD ← USDT / تحويل محلي)",
+    countryOptPs: "🇵🇸 فلسطين (ILS/USD ← USDT)",
+    depositNoteCrypto: "أرسل <strong>{coin}</strong> مباشرة إلى العنوان أعلاه، ثم الصق TXID واضغط <strong>لقد أرسلت الدفعة</strong>.",
+    depositNoteDe: "<strong>ألمانيا (EUR):</strong> استخدم <strong>تحويل SEPA أو بطاقة أو P2P</strong> عبر منصة (مثل Kraken أو Coinbase أو Binance أو Bybit) لشراء <strong>{coin}</strong> وإرسالها إلى العنوان أعلاه، ثم اضغط <strong>لقد أرسلت الدفعة</strong>.",
+    depositNoteEg: "<strong>مصر (EGP):</strong> استخدم <strong>InstaPay أو فودافون كاش أو تحويل بنكي</strong> عبر P2P لشراء <strong>{coin}</strong> وإرسالها إلى العنوان أعلاه، ثم اضغط <strong>لقد أرسلت الدفعة</strong>.",
+    depositNoteLb: "<strong>لبنان (USD/LBP):</strong> استخدم <strong>Whish Money أو OMT</strong> أو صرافاً محلياً لشراء <strong>{coin}</strong> وإرسالها إلى العنوان أعلاه، ثم اضغط <strong>لقد أرسلت الدفعة</strong>.",
+    depositNoteLy: "<strong>ليبيا (LYD):</strong> استخدم <strong>تحويلاً بنكياً محلياً أو سداد أو موبي كاش</strong> عبر P2P/صراف لشراء <strong>{coin}</strong> وإرسالها إلى العنوان أعلاه، ثم اضغط <strong>لقد أرسلت الدفعة</strong>.",
+    depositNotePs: "<strong>فلسطين (ILS/USD):</strong> استخدم مكتب صرافة محلياً أو P2P لشراء <strong>{coin}</strong> وإرسالها إلى العنوان أعلاه، ثم اضغط <strong>لقد أرسلت الدفعة</strong>."
   },
   de: {
     eyebrow: "DEINE FINANZIELLE ZUKUNFT BEGINNT HIER", heroTitle: 'Finanzen ohne <span>Grenzen.</span>',
@@ -138,7 +184,25 @@ const translations = {
     menuTransferHistory: "Überweisungsverlauf", menuInterestLog: "Zinsprotokoll", menuTransactions: "Transaktionen",
     menuReferrals: "Empfehlungsprotokoll", loadingAction: "Wird geladen...", loadingInvestment: "Investments werden geladen...",
     transactionReceipt: "Transaktionsbeleg", copyId: "ID kopieren", downloadReceipt: "Beleg herunterladen",
-    done: "Fertig", buy: "Kaufen", sell: "Verkaufen"
+    done: "Fertig", buy: "Kaufen", sell: "Verkaufen",
+    depositCountryLabel: "Land / Zahlungsmethode",
+    depositAmountLabel: "Betrag (USD für Krypto)",
+    depositAmountPlaceholder: "z. B. 50",
+    depositTxidLabel: "Transaktions-Hash / TXID (Optional)",
+    depositTxidPlaceholder: "TXID oder Notiz einfügen",
+    confirmDepositBtn: "Ich habe bezahlt",
+    countryOptCrypto: "🌍 Global (USDT / Krypto)",
+    countryOptDe: "🇩🇪 Deutschland (EUR → USDT / SEPA)",
+    countryOptEg: "🇪🇬 Ägypten (EGP → USDT / InstaPay)",
+    countryOptLb: "🇱🇧 Libanon (USD / Whish → USDT)",
+    countryOptLy: "🇱🇾 Libyen (LYD → USDT / Lokaler Transfer)",
+    countryOptPs: "🇵🇸 Palästina (ILS/USD → USDT)",
+    depositNoteCrypto: "Sende <strong>{coin}</strong> direkt an die Adresse oben, füge die TXID ein und tippe auf <strong>Ich habe bezahlt</strong>.",
+    depositNoteDe: "<strong>Deutschland (EUR):</strong> Nutze <strong>SEPA-Überweisung, Karte oder P2P</strong> auf einer Börse (z. B. Kraken, Coinbase, Binance oder Bybit), um <strong>{coin}</strong> zu kaufen und an die Adresse oben zu senden.",
+    depositNoteEg: "<strong>Ägypten (EGP):</strong> Nutze <strong>InstaPay, Vodafone Cash oder Banküberweisung</strong> per P2P, um <strong>{coin}</strong> zu kaufen und an die Adresse oben zu senden.",
+    depositNoteLb: "<strong>Libanon (USD/LBP):</strong> Nutze <strong>Whish Money, OMT</strong> oder eine Wechselstube, um <strong>{coin}</strong> zu kaufen und an die Adresse oben zu senden.",
+    depositNoteLy: "<strong>Libyen (LYD):</strong> Nutze <strong>lokale Überweisung, Sadad oder MobiCash</strong> per P2P/Wechselstube, um <strong>{coin}</strong> zu kaufen und an die Adresse oben zu senden.",
+    depositNotePs: "<strong>Palästina (ILS/USD):</strong> Nutze eine lokale Wechselstube oder P2P, um <strong>{coin}</strong> zu kaufen und an die Adresse oben zu senden."
   },
   hu: {
     eyebrow: "A PÉNZÜGYI JÖVŐD ITT KEZDŐDIK", heroTitle: 'Pénzügyek <span>határok nélkül.</span>',
@@ -169,7 +233,25 @@ const translations = {
     menuTransferHistory: "Átutalási előzmények", menuInterestLog: "Kamatnapló", menuTransactions: "Tranzakciók",
     menuReferrals: "Ajánlási napló", loadingAction: "Betöltés...", loadingInvestment: "Befektetések betöltése...",
     transactionReceipt: "Tranzakciós nyugta", copyId: "Azonosító másolása", downloadReceipt: "Nyugta letöltése",
-    done: "Kész", buy: "Vétel", sell: "Eladás"
+    done: "Kész", buy: "Vétel", sell: "Eladás",
+    depositCountryLabel: "Ország / Fizetési mód",
+    depositAmountLabel: "Összeg (USD kriptóhoz)",
+    depositAmountPlaceholder: "pl. 50",
+    depositTxidLabel: "Tranzakcióazonosító / TXID (Opcionális)",
+    depositTxidPlaceholder: "TXID vagy megjegyzés",
+    confirmDepositBtn: "Elküldtem a fizetést",
+    countryOptCrypto: "🌍 Globális (USDT / Kriptó)",
+    countryOptDe: "🇩🇪 Németország (EUR → USDT / SEPA)",
+    countryOptEg: "🇪🇬 Egyiptom (EGP → USDT / InstaPay)",
+    countryOptLb: "🇱🇧 Libanon (USD / Whish → USDT)",
+    countryOptLy: "🇱🇾 Líbia (LYD → USDT / Helyi átutalás)",
+    countryOptPs: "🇵🇸 Palesztina (ILS/USD → USDT)",
+    depositNoteCrypto: "Küldj <strong>{coin}</strong> összeget közvetlenül a fenti címre, másold be a TXID-t, majd kattints az <strong>Elküldtem a fizetést</strong> gombra.",
+    depositNoteDe: "<strong>Németország (EUR):</strong> Használj <strong>SEPA-átutalást, kártyát vagy P2P-t</strong> egy tőzsdén <strong>{coin}</strong> vásárlásához, majd küldd a fenti címre.",
+    depositNoteEg: "<strong>Egyiptom (EGP):</strong> Használj <strong>InstaPay, Vodafone Cash vagy banki átutalást</strong> P2P-n <strong>{coin}</strong> vásárlásához, majd küldd a fenti címre.",
+    depositNoteLb: "<strong>Libanon (USD/LBP):</strong> Használj <strong>Whish Money, OMT</strong> vagy helyi váltót <strong>{coin}</strong> vásárlásához, majd küldd a fenti címre.",
+    depositNoteLy: "<strong>Líbia (LYD):</strong> Használj <strong>helyi banki átutalást, Sadad vagy MobiCash</strong> megoldást P2P-n <strong>{coin}</strong> vásárlásához, majd küldd a fenti címre.",
+    depositNotePs: "<strong>Palesztina (ILS/USD):</strong> Használj helyi váltót vagy P2P-t <strong>{coin}</strong> vásárlásához, majd küldd a fenti címre."
   },
   fr: {
     eyebrow: "VOTRE AVENIR FINANCIER COMMENCE ICI", heroTitle: 'La finance sans <span>frontières.</span>',
@@ -200,7 +282,25 @@ const translations = {
     menuTransferHistory: "Historique des transferts", menuInterestLog: "Journal des intérêts", menuTransactions: "Transactions",
     menuReferrals: "Parrainages", loadingAction: "Chargement...", loadingInvestment: "Chargement des investissements...",
     transactionReceipt: "Reçu de transaction", copyId: "Copier l'ID", downloadReceipt: "Télécharger le reçu",
-    done: "Terminé", buy: "Acheter", sell: "Vendre"
+    done: "Terminé", buy: "Acheter", sell: "Vendre",
+    depositCountryLabel: "Pays / Méthode de paiement",
+    depositAmountLabel: "Montant (USD pour Crypto)",
+    depositAmountPlaceholder: "ex. 50",
+    depositTxidLabel: "Hash de transaction / TXID (Optionnel)",
+    depositTxidPlaceholder: "Coller le TXID ou une note",
+    confirmDepositBtn: "J'ai envoyé le paiement",
+    countryOptCrypto: "🌍 Mondial (USDT / Crypto)",
+    countryOptDe: "🇩🇪 Allemagne (EUR → USDT / SEPA)",
+    countryOptEg: "🇪🇬 Égypte (EGP → USDT / InstaPay)",
+    countryOptLb: "🇱🇧 Liban (USD / Whish → USDT)",
+    countryOptLy: "🇱🇾 Libye (LYD → USDT / Virement local)",
+    countryOptPs: "🇵🇸 Palestine (ILS/USD → USDT)",
+    depositNoteCrypto: "Envoyez <strong>{coin}</strong> directement à l'adresse ci-dessus, collez le TXID et appuyez sur <strong>J'ai envoyé le paiement</strong>.",
+    depositNoteDe: "<strong>Allemagne (EUR) :</strong> Utilisez un <strong>virement SEPA, carte ou P2P</strong> sur un échange pour acheter <strong>{coin}</strong> et l'envoyer à l'adresse ci-dessus.",
+    depositNoteEg: "<strong>Égypte (EGP) :</strong> Utilisez <strong>InstaPay, Vodafone Cash ou virement bancaire</strong> en P2P pour acheter <strong>{coin}</strong> et l'envoyer à l'adresse ci-dessus.",
+    depositNoteLb: "<strong>Liban (USD/LBP) :</strong> Utilisez <strong>Whish Money, OMT</strong> ou un bureau de change pour acheter <strong>{coin}</strong> et l'envoyer à l'adresse ci-dessus.",
+    depositNoteLy: "<strong>Libye (LYD) :</strong> Utilisez un <strong>virement local, Sadad ou MobiCash</strong> via P2P/change pour acheter <strong>{coin}</strong> et l'envoyer à l'adresse ci-dessus.",
+    depositNotePs: "<strong>Palestine (ILS/USD) :</strong> Utilisez un bureau de change local ou P2P pour acheter <strong>{coin}</strong> et l'envoyer à l'adresse ci-dessus."
   },
   es: {
     eyebrow: "TU FUTURO FINANCIERO COMIENZA AQUÍ", heroTitle: 'Finanzas sin <span>fronteras.</span>',
@@ -231,7 +331,25 @@ const translations = {
     menuTransferHistory: "Historial de transferencias", menuInterestLog: "Registro de intereses", menuTransactions: "Transacciones",
     menuReferrals: "Referidos", loadingAction: "Cargando...", loadingInvestment: "Cargando inversiones...",
     transactionReceipt: "Comprobante de transacción", copyId: "Copiar ID", downloadReceipt: "Descargar comprobante",
-    done: "Listo", buy: "Comprar", sell: "Vender"
+    done: "Listo", buy: "Comprar", sell: "Vender",
+    depositCountryLabel: "País / Método de pago",
+    depositAmountLabel: "Monto (USD para Cripto)",
+    depositAmountPlaceholder: "ej. 50",
+    depositTxidLabel: "Hash de transacción / TXID (Opcional)",
+    depositTxidPlaceholder: "Pega el TXID o nota",
+    confirmDepositBtn: "Ya envié el pago",
+    countryOptCrypto: "🌍 Global (USDT / Cripto)",
+    countryOptDe: "🇩🇪 Alemania (EUR → USDT / SEPA)",
+    countryOptEg: "🇪🇬 Egipto (EGP → USDT / InstaPay)",
+    countryOptLb: "🇱🇧 Líbano (USD / Whish → USDT)",
+    countryOptLy: "🇱🇾 Libia (LYD → USDT / Transferencia local)",
+    countryOptPs: "🇵🇸 Palestina (ILS/USD → USDT)",
+    depositNoteCrypto: "Envía <strong>{coin}</strong> directamente a la dirección de arriba, pega el TXID y toca <strong>Ya envié el pago</strong>.",
+    depositNoteDe: "<strong>Alemania (EUR):</strong> Usa <strong>transferencia SEPA, tarjeta o P2P</strong> en un exchange para comprar <strong>{coin}</strong> y enviarlo a la dirección de arriba.",
+    depositNoteEg: "<strong>Egipto (EGP):</strong> Usa <strong>InstaPay, Vodafone Cash o transferencia bancaria</strong> en P2P para comprar <strong>{coin}</strong> y enviarlo a la dirección de arriba.",
+    depositNoteLb: "<strong>Líbano (USD/LBP):</strong> Usa <strong>Whish Money, OMT</strong> o una casa de cambio para comprar <strong>{coin}</strong> y enviarlo a la dirección de arriba.",
+    depositNoteLy: "<strong>Libia (LYD):</strong> Usa <strong>transferencia local, Sadad o MobiCash</strong> por P2P/cambio para comprar <strong>{coin}</strong> y enviarlo a la dirección de arriba.",
+    depositNotePs: "<strong>Palestina (ILS/USD):</strong> Usa una casa de cambio local o P2P para comprar <strong>{coin}</strong> y enviarlo a la dirección de arriba."
   },
   pt: {
     eyebrow: "O SEU FUTURO FINANCEIRO COMEÇA AQUI", heroTitle: 'Finanças sem <span>fronteiras.</span>',
@@ -262,7 +380,25 @@ const translations = {
     menuTransferHistory: "Histórico de transferências", menuInterestLog: "Registro de juros", menuTransactions: "Transações",
     menuReferrals: "Indicações", loadingAction: "Carregando...", loadingInvestment: "Carregando investimentos...",
     transactionReceipt: "Comprovante de transação", copyId: "Copiar ID", downloadReceipt: "Baixar comprovante",
-    done: "Concluir", buy: "Comprar", sell: "Vender"
+    done: "Concluir", buy: "Comprar", sell: "Vender",
+    depositCountryLabel: "País / Método de pagamento",
+    depositAmountLabel: "Valor (USD para Cripto)",
+    depositAmountPlaceholder: "ex. 50",
+    depositTxidLabel: "Hash da transação / TXID (Opcional)",
+    depositTxidPlaceholder: "Cole o TXID ou nota",
+    confirmDepositBtn: "Enviei o pagamento",
+    countryOptCrypto: "🌍 Global (USDT / Cripto)",
+    countryOptDe: "🇩🇪 Alemanha (EUR → USDT / SEPA)",
+    countryOptEg: "🇪🇬 Egito (EGP → USDT / InstaPay)",
+    countryOptLb: "🇱🇧 Líbano (USD / Whish → USDT)",
+    countryOptLy: "🇱🇾 Líbia (LYD → USDT / Transferência local)",
+    countryOptPs: "🇵🇸 Palestina (ILS/USD → USDT)",
+    depositNoteCrypto: "Envie <strong>{coin}</strong> diretamente para o endereço acima, cole o TXID e toque em <strong>Enviei o pagamento</strong>.",
+    depositNoteDe: "<strong>Alemanha (EUR):</strong> Use <strong>transferência SEPA, cartão ou P2P</strong> em uma corretora para comprar <strong>{coin}</strong> e enviar para o endereço acima.",
+    depositNoteEg: "<strong>Egito (EGP):</strong> Use <strong>InstaPay, Vodafone Cash ou transferência bancária</strong> no P2P para comprar <strong>{coin}</strong> e enviar para o endereço acima.",
+    depositNoteLb: "<strong>Líbano (USD/LBP):</strong> Use <strong>Whish Money, OMT</strong> ou câmbio local para comprar <strong>{coin}</strong> e enviar para o endereço acima.",
+    depositNoteLy: "<strong>Líbia (LYD):</strong> Use <strong>transferência local, Sadad ou MobiCash</strong> via P2P/câmbio para comprar <strong>{coin}</strong> e enviar para o endereço acima.",
+    depositNotePs: "<strong>Palestina (ILS/USD):</strong> Use câmbio local ou P2P para comprar <strong>{coin}</strong> e enviar para o endereço acima."
   }
 };
 
@@ -896,6 +1032,66 @@ function applyTheme(theme) {
 $$("[data-theme-toggle]").forEach(b => b.addEventListener("click", () => applyTheme(document.body.classList.contains("light-theme") ? "dark" : "light")));
 applyTheme(localStorage.getItem("velqorTheme") || "dark");
 
+function applyDepositLocalization() {
+  const dict = getDict();
+  const countrySelect = $("#depositCountrySelect");
+  if (countrySelect) {
+    const optionMap = {
+      crypto: dict.countryOptCrypto,
+      de: dict.countryOptDe,
+      eg: dict.countryOptEg,
+      lb: dict.countryOptLb,
+      ly: dict.countryOptLy,
+      ps: dict.countryOptPs
+    };
+    Object.entries(optionMap).forEach(([val, text]) => {
+      const opt = countrySelect.querySelector(`option[value="${val}"]`);
+      if (opt && text) opt.textContent = text;
+    });
+    countrySelect.value = selectedDepositCountry;
+  }
+
+  const countryLabel = $('label[for="depositCountrySelect"]');
+  if (countryLabel && dict.depositCountryLabel) countryLabel.textContent = dict.depositCountryLabel;
+
+  const amountLabel = $('label[for="depositAmountInput"]');
+  if (amountLabel && dict.depositAmountLabel) amountLabel.textContent = dict.depositAmountLabel;
+
+  const amountInput = $("#depositAmountInput");
+  if (amountInput && dict.depositAmountPlaceholder) amountInput.placeholder = dict.depositAmountPlaceholder;
+
+  const txidLabel = $('label[for="depositTxidInput"]');
+  if (txidLabel && dict.depositTxidLabel) txidLabel.textContent = dict.depositTxidLabel;
+
+  const txidInput = $("#depositTxidInput");
+  if (txidInput && dict.depositTxidPlaceholder) txidInput.placeholder = dict.depositTxidPlaceholder;
+
+  const confirmBtn = $("#confirmDepositBtn");
+  if (confirmBtn && dict.confirmDepositBtn) confirmBtn.textContent = dict.confirmDepositBtn;
+
+  syncDepositCountryInstructions();
+}
+
+function syncDepositCountryInstructions() {
+  const instructionsEl = $("#depositCountryInstructions");
+  if (!instructionsEl) return;
+  const dict = getDict();
+  const coinInfo = DEPOSIT_ADDRESSES[selectedDepositCoin] || DEPOSIT_ADDRESSES.USDT_TRC20;
+  const coinText = escapeHtml(coinInfo.label);
+
+  const noteKeys = {
+    crypto: "depositNoteCrypto",
+    de: "depositNoteDe",
+    eg: "depositNoteEg",
+    lb: "depositNoteLb",
+    ly: "depositNoteLy",
+    ps: "depositNotePs"
+  };
+  const key = noteKeys[selectedDepositCountry] || "depositNoteCrypto";
+  const template = dict[key] || translations.en[key];
+  instructionsEl.innerHTML = template.replace(/\{coin\}/g, coinText);
+}
+
 function applyLanguage(lang) {
   const dict = translations[lang] || translations.en;
   currentLanguage = lang; document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
@@ -903,6 +1099,7 @@ function applyLanguage(lang) {
   $$("[data-language]").forEach(s => { s.value = lang; });
   localStorage.setItem("velqorLanguage", lang);
   localStorage.setItem("velqor_locale", lang);
+  applyDepositLocalization();
   renderTransactions($("#homeActivityList"), allTransactions.slice(0, 4));
   applyTransactionFilter(activeTxFilter);
 }
@@ -910,23 +1107,38 @@ $$("[data-language]").forEach(s => s.addEventListener("change", () => applyLangu
 applyLanguage(currentLanguage);
 
 /* DEPOSIT, CONFIRM & WITHDRAW */
-const depositModal = $("#depositModal"), closeDepositModal = $("#closeDepositModal"), copyAddressBtn = $("#copyAddressBtn"), depositAddressInput = $("#usdtAddress"), depositNetworkBadge = $("#depositNetworkBadge");
+const depositModal = $("#depositModal"), closeDepositModal = $("#closeDepositModal"), copyAddressBtn = $("#copyAddressBtn"), depositAddressInput = $("#usdtAddress"), depositNetworkBadge = $("#depositNetworkBadge"), depositCountrySelect = $("#depositCountrySelect");
 function setDepositNetwork(coinKey) {
   const info = DEPOSIT_ADDRESSES[coinKey] || DEPOSIT_ADDRESSES.USDT_TRC20;
   selectedDepositCoin = DEPOSIT_ADDRESSES[coinKey] ? coinKey : "USDT_TRC20";
   if (depositNetworkBadge) depositNetworkBadge.textContent = info.badge;
   if (depositAddressInput) depositAddressInput.value = info.address;
   $$("[data-deposit-coin]").forEach(b => b.classList.toggle("active", b.dataset.depositCoin === selectedDepositCoin));
+  syncDepositCountryInstructions();
 }
 $$("[data-deposit-coin]").forEach(b => b.addEventListener("click", () => setDepositNetwork(b.dataset.depositCoin)));
+
+depositCountrySelect?.addEventListener("change", () => {
+  selectedDepositCountry = DEPOSIT_COUNTRY_META[depositCountrySelect.value] ? depositCountrySelect.value : "crypto";
+  localStorage.setItem("velqorDepositCountry", selectedDepositCountry);
+  syncDepositCountryInstructions();
+});
 
 $("#confirmDepositBtn")?.addEventListener("click", async () => {
   const amount = parseFloat($("#depositAmountInput")?.value), txid = ($("#depositTxidInput")?.value || "").trim(), statusMsg = $("#depositStatusMsg");
   const info = DEPOSIT_ADDRESSES[selectedDepositCoin] || DEPOSIT_ADDRESSES.USDT_TRC20;
+  const countryMeta = DEPOSIT_COUNTRY_META[selectedDepositCountry] || DEPOSIT_COUNTRY_META.crypto;
   if (!amount || amount <= 0) { if (statusMsg) statusMsg.textContent = "Enter a valid deposit amount."; return; }
   const { data: { user } } = await velqorSupabase.auth.getUser();
   if (!user) { if (statusMsg) statusMsg.textContent = "Please log in first."; return; }
-  const { error } = await velqorSupabase.from("transactions").insert({ user_id: user.id, type: "deposit", amount, status: "pending", description: `${info.label} deposit${txid ? " · TXID: " + txid : ""}` });
+  const countryTag = selectedDepositCountry === "crypto" ? "Global" : `${countryMeta.flag} ${countryMeta.name}`;
+  const { error } = await velqorSupabase.from("transactions").insert({
+    user_id: user.id,
+    type: "deposit",
+    amount,
+    status: "pending",
+    description: `${info.label} deposit (${countryTag})${txid ? " · TXID: " + txid : ""}`
+  });
   if (error) { if (statusMsg) statusMsg.textContent = "Could not save proof. Try again."; }
   else { if (statusMsg) statusMsg.textContent = "Saved! Pending verification."; $("#depositAmountInput").value = ""; $("#depositTxidInput").value = ""; showToast("Deposit proof submitted for review."); await loadUserWalletAndTransactions(user.id); }
 });
